@@ -146,6 +146,7 @@ let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=
 let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
+let adminTeamData=[],adminTq='',adminTeamsBusy=false;
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
 const inAdmin=()=>location.hash==='#admin';
@@ -505,6 +506,26 @@ async function loadTeams(force){
   try{const q=await getDocs(query(collection(db,'teams'),orderBy('createdAt')));allT=q.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}))}catch(e){tAt=0}
   await loadMyst();tBusy=false;render();
 }
+async function loadAdminTeams(){
+  if(!isAdm()||adminTeamsBusy)return;
+  adminTeamsBusy=true;
+  try{
+    const q=await getDocs(collection(db,'teams'));
+    const base=q.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));
+    const rows=await Promise.all(base.map(async t=>{
+      try{
+        const m=await getDocs(collection(db,'teams',t.id,'members'));
+        const members=m.docs.map(x=>({uid:x.id,...x.data()})).sort((a,b)=>
+          (a.role==='p'?0:a.role==='s'?1:2)-(b.role==='p'?0:b.role==='s'?1:2)||
+          String(a.nick||'').localeCompare(String(b.nick||''),'pt-BR'));
+        return {...t,members};
+      }catch(e){return {...t,members:[],loadError:true}}
+    }));
+    adminTeamData=rows.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR'));
+    allT=base;
+  }catch(e){console.error(e);note('Não foi possível carregar os times. Confira as regras do Firestore.','warn')}
+  adminTeamsBusy=false;render();
+}
 async function loadMyst(){
   if(!user||!me)return;
   const o={};
@@ -536,7 +557,7 @@ async function loadProf(key){
   }catch(e){}
   pv.loaded=true;render();
 }
-function routeLoad(){const h=location.hash;if(h==='#times')loadTeams();if(h==='#perfil')loadAll();else if(h.startsWith('#jogador/')){loadAll();loadProf(decodeURIComponent(h.slice(9)))}}
+function routeLoad(){const h=location.hash;if(h==='#times')loadTeams();if(h==='#admin'&&isAdm()){loadTeams(true);loadAdminTeams()}if(h==='#perfil')loadAll();else if(h.startsWith('#jogador/')){loadAll();loadProf(decodeURIComponent(h.slice(9)))}}
 function syncPub(){
   if(!user||!me)return;
   const sig=user.uid+'|'+me.nick+'|'+(me.team||'');try{if(localStorage.getItem('xt-pub')===sig)return;localStorage.setItem('xt-pub',sig)}catch(e){}
@@ -758,14 +779,19 @@ function fragsHtml(){
 }
 function fragsAdmin(){
   const pk=ev.pk||[],nq=Math.max(1,(ev.rounds||[]).length);
-  let h='<p class="muted">Lance os abates de cada jogador <b>na queda escolhida</b>. Campo em branco = o jogador não jogou; 0 = jogou e fez 0 abates. O total do x-treino é a soma das quedas. Nicks e abates ficam públicos.</p><div class="chips">';
+  let h='<p class="muted">Lance os abates de cada jogador na queda escolhida. A lista aceita todos os jogadores salvos no elenco, sem limite de quantidade. Campo em branco = não jogou; 0 = jogou e fez 0 abates.</p><div class="chips">';
   for(let i=0;i<nq;i++)h+=`<button class="b ${i===cur?'p':''}" onclick="gq(${i})">Queda ${i+1}</button>`;
   h+='<button class="b" onclick="addQ()">+ Queda</button></div>';
   conf().forEach(t=>{
-    const c=contacts[t.id]||{},ps=[['p1',c.p1],['p2',c.p2],['p3',c.p3],['p4',c.p4],['s1',c.s1],['s2',c.s2]].filter(x=>x[1]);
+    const c=contacts[t.id]||{};
+    const ps=Array.isArray(c.players)&&c.players.length
+      ?c.players.map(m=>({f:'player:'+m.uid,n:m.nick,uid:m.uid,role:m.role||''})).filter(x=>x.n)
+      :[['p1',c.p1],['p2',c.p2],['p3',c.p3],['p4',c.p4],['s1',c.s1],['s2',c.s2]].filter(x=>x[1]).map(([f,n])=>({f,n,role:f[0]==='s'?'s':''}));
     if(!ps.length)return;
-    h+=`<div class="card" style="padding:12px"><b>${esc(t.name)}</b>`+ps.map(([f,n])=>{const e=pk.find(y=>y.key===t.id+':'+f),v=e&&Array.isArray(e.q)&&typeof e.q[cur]==='number'?e.q[cur]:'';
-      return `<div class="row" style="margin:8px 0 0"><span class="grow">${esc(n)}${f[0]==='s'?' <span class="muted">(reserva)</span>':''}</span><span class="muted">Total ${e?e.k:0}</span><input class="num" type="number" inputmode="numeric" min="0" value="${v}" onchange="setPk('${t.id}','${f}',this.value)"></div>`}).join('')+'</div>';
+    h+=`<div class="card" style="padding:12px"><b>${esc(t.name)}</b><span class="sub">${ps.length} jogador${ps.length===1?'':'es'} no elenco</span>`+ps.map(m=>{
+      const key=t.id+':'+m.f,e=pk.find(y=>y.key===key),v=e&&Array.isArray(e.q)&&typeof e.q[cur]==='number'?e.q[cur]:'';
+      return `<div class="row" style="margin:8px 0 0"><span class="grow">${esc(m.n)}${m.role==='s'?' <span class="muted">(reserva)</span>':''}<span class="sub">Total ${e?e.k:0}</span></span><input class="num" type="number" inputmode="numeric" min="0" value="${v}" onchange="setPk('${t.id}','${m.f}',this.value)"></div>`;
+    }).join('')+'</div>';
   });
   return h+noteHtml();
 }
@@ -816,16 +842,38 @@ function loginHtml(){
   return `<h1>Área do organizador</h1><label class="f"><span>E-mail</span><input type="email" value="${esc(lg.e)}" oninput="sl('e',this.value)"></label>
 <label class="f"><span>Senha</span><input type="password" value="${esc(lg.p)}" oninput="sl('p',this.value)"></label>${noteHtml()}<button class="b p" onclick="login()">Entrar</button>`;
 }
+function adminTeamsHtml(){
+  const q=kfull(adminTq),L=q?adminTeamData.filter(t=>kfull(t.name||'').includes(q)):adminTeamData;
+  let h='<h2>Times / Escrever</h2><p class="muted">Todos os times cadastrados e todos os membros do elenco. Não há limite de jogadores exibidos nem lançados por time.</p>';
+  h+=ev?'<p class="muted">X-treino selecionado: <b>'+esc(ev.name)+'</b>. O site mantém 12 vagas principais e 5 reservas.</p>':'<p class="warn">Selecione ou crie um x-treino na aba Evento para escrever times.</p>';
+  h+='<label class="f"><span>Buscar time</span><input value="'+esc(adminTq)+'" placeholder="Nome do time" oninput="sAdminTq(this.value)" onblur="render()"></label><div class="row"><button class="b" onclick="reloadAdminTeams()">Atualizar lista</button></div>';
+  h+=noteHtml();
+  if(adminTeamsBusy)return h+'<p class="muted">Carregando times e jogadores...</p>';
+  if(!adminTeamData.length)return h+'<p class="muted">Nenhum time cadastrado no site ainda.</p>';
+  if(!L.length)return h+'<p class="muted">Nenhum time encontrado.</p>';
+  h+=L.map(t=>{
+    const id=slug(t.name||'')||t.id,inside=teams.find(x=>x.id===id);
+    const members=t.members||[];
+    const players=members.map((m,i)=>`<div class="row" style="margin:6px 0"><span class="ps" style="font-size:16px">${i+1}</span><span class="nm">${esc(m.nick||'Jogador sem nick')}<span class="sub">${m.role==='p'?'Titular':m.role==='s'?'Reserva':'Membro'}</span></span></div>`).join('');
+    const action=!ev
+      ? '<button class="b" disabled>Selecione um x-treino</button>'
+      : inside
+        ? `<button class="b p" onclick="adminWriteTeam('${t.id}')">Atualizar jogadores no x-treino · ${members.length}</button><span class="chip on">Inscrito · slot ${inside.slot}</span>`
+        : `<button class="b p" onclick="adminWriteTeam('${t.id}')">Escrever no x-treino · ${members.length} jogadores</button>`;
+    return `<details class="card"><summary><span class="ps">♜</span><span class="nm">${esc(t.name||'Time sem nome')}<span class="sub">Capitão: ${esc(t.captainNick||'—')} · ${members.length} jogador${members.length===1?'':'es'}</span></span><span class="pt" style="font-size:20px">›</span></summary><div style="padding:0 12px 12px">${members.length?players:'<p class="muted">Nenhum membro cadastrado.</p>'}${t.loadError?'<p class="warn">Não foi possível ler os membros deste time.</p>':''}<div class="row" style="margin-top:10px">${action}</div></div></details>`;
+  }).join('');
+  return h;
+}
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','q','k','s','d'].includes(at)?evTabs(true):'');
+  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
     h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
-  }else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
+  }else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
     h+=teams.length?teams.map((t,i)=>{const c=contacts[t.id]||{},w=String(c.whatsapp||''),link=w?'https://wa.me/'+(w.length<=11?'55'+w:w):'';
@@ -857,7 +905,9 @@ Object.assign(window,{
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();render()},
+  ga:t=>{at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
+  sAdminTq:v=>{adminTq=v},
+  reloadAdminTeams(){loadAdminTeams()},
   runStats(){runStats()},
   menu:o=>{document.body.classList.toggle('menu',!!o)},
   srm:(k,v)=>{rmf[k]=v},
@@ -974,6 +1024,36 @@ Object.assign(window,{
     }
     note(ok?'Time inscrito!':'Não foi possível inscrever agora. Veja se o time já está inscrito, se as vagas acabaram ou se as inscrições já fecharam, e tente de novo.',ok?'ok':'warn');render();
   },
+  async adminWriteTeam(teamUid){
+    if(!isAdm()||!ev)return;
+    const t=adminTeamData.find(x=>x.id===teamUid);if(!t)return;
+    const id=slug(t.name||'')||t.id,existing=teams.find(x=>x.id===id);
+    const players=(t.members||[]).filter(m=>m.uid&&m.nick).map(m=>({uid:m.uid,nick:String(m.nick).trim(),ffId:String(m.ffId||''),role:m.role||''}));
+    if(!players.length){note('Este time ainda não tem jogadores cadastrados.','warn');return render()}
+    let slot=existing?existing.slot:0;
+    if(!slot){
+      const used=new Set([...teams.map(x=>x.slot),...slotUsed]);
+      for(let n=1;n<=17;n++)if(!used.has(n)){slot=n;break}
+    }
+    if(!slot){note('As 12 vagas e as 5 reservas estão ocupadas. Remova um time ou escolha outro x-treino.','warn');return render()}
+    const capt=t.captainNick||players.find(m=>m.uid===teamUid)?.nick||players[0].nick;
+    const starters=players.filter(m=>m.role==='p'),reserves=players.filter(m=>m.role==='s'),other=players.filter(m=>m.role!=='p'&&m.role!=='s');
+    const ordered=[...starters,...reserves,...other];
+    const contact={captain:capt,captainUid:teamUid,players:ordered,u:ordered.map(m=>m.uid),updatedAt:serverTimestamp()};
+    ['p1','p2','p3','p4'].forEach((k,i)=>contact[k]=(starters[i]||{}).nick||'');
+    ['s1','s2'].forEach((k,i)=>contact[k]=(reserves[i]||{}).nick||'');
+    if(!confirm((existing?'Atualizar o elenco de ':'Inscrever ')+t.name+' no x-treino "'+ev.name+'" com '+ordered.length+' jogador(es)?'))return;
+    try{
+      const b=writeBatch(db);
+      b.set(doc(db,'events',ev.id,'teams',id),{name:t.name,uid:teamUid,slot,createdAt:serverTimestamp()},{merge:true});
+      b.set(doc(db,'events',ev.id,'contacts',id),contact,{merge:true});
+      b.set(doc(db,'events',ev.id,'slots',String(slot)),{team:id,createdAt:serverTimestamp()},{merge:true});
+      await b.commit();
+      note(existing?'Elenco atualizado no x-treino!':'Time escrito no x-treino! '+ordered.length+' jogadores adicionados.','ok');
+      await refreshSlots();
+    }catch(e){console.error(e);note('Não foi possível escrever o time. Confira as regras do Firestore e tente novamente.','warn')}
+    render();
+  },
   retryLine(){lineMsg=null;lineBusy=false;autoLine(true)},
   sw:v=>{ew=v},
   saveWhen(){
@@ -1058,9 +1138,14 @@ Object.assign(window,{
   },
   addQ(){const rs=JSON.parse(JSON.stringify(ev.rounds||[]));if(!rs.length)rs.push({});rs.push({});cur=rs.length-1;guard(()=>updateDoc(doc(db,'events',ev.id),{rounds:rs}))},
   setPk(id,f,v){
-    const n=(contacts[id]||{})[f];if(!n)return;
-    const t=(teams.find(x=>x.id===id)||{}).name||'',pk=JSON.parse(JSON.stringify(ev.pk||[])),key=id+':'+f,i=pk.findIndex(x=>x.key===key);
-    const e=i>=0?pk[i]:{key,n,t,k:0,q:[]},ui=['p1','p2','p3','p4','s1','s2'].indexOf(f),uu=((contacts[id]||{}).u||[])[ui]||'';
+    const c=contacts[id]||{};let n='',uu='',key=id+':'+f;
+    if(f.startsWith('player:')){
+      uu=f.slice(7);const pl=(c.players||[]).find(x=>x.uid===uu);if(!pl)return;n=pl.nick||'';
+    }else{
+      n=c[f]||'';if(!n)return;const ui=['p1','p2','p3','p4','s1','s2'].indexOf(f);uu=(c.u||[])[ui]||'';
+    }
+    const t=(teams.find(x=>x.id===id)||{}).name||'',pk=JSON.parse(JSON.stringify(ev.pk||[])),i=pk.findIndex(x=>x.key===key);
+    const e=i>=0?pk[i]:{key,n,t,k:0,q:[]};
     if(!Array.isArray(e.q))e.q=[];
     while(e.q.length<=cur)e.q.push(null);
     e.q[cur]=v===''?null:Math.max(0,parseInt(v,10)||0);
