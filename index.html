@@ -119,8 +119,9 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,serverTimestamp,addDoc,updateDoc,setDoc,where,Timestamp,deleteDoc,getDoc,getDocs,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-const firebaseConfig={apiKey:"AIzaSyCccgmFQCDeEIvm_UcC08_PCJQMl7gjmHc",authDomain:"x-treinos-alpha.firebaseapp.com",projectId:"x-treinos-alpha",storageBucket:"x-treinos-alpha.firebasestorage.app",messagingSenderId:"494624379702",appId:"1:494624379702:web:d7b3e02e562149dba89997"};
-const ADMINS=[]; // Adicione aqui o e-mail do organizador do Spider.
+const firebaseConfig={apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"};
+const MASTER_UID="V85KIVXHKkQmF2JciXGyXyf0M5t1";
+const ADMINS=[]; // E-mails extras de organizadores, se desejar.
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 
 const $=i=>document.getElementById(i);
@@ -146,7 +147,7 @@ let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
-const isAdm=()=>!!user&&ADMINS.includes(String(user.email||'').toLowerCase());
+const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
 const inAdmin=()=>location.hash==='#admin';
 const note=(t,c)=>{msg={t,c}};
 const noteHtml=()=>msg?`<p class="${msg.c}">${esc(msg.t)}</p>`:'';
