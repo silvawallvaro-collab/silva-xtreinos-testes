@@ -112,7 +112,7 @@ a.b{display:inline-block;text-decoration:none}
 </div>
 <header class="bar"><button onclick="menu(1)" aria-label="Abrir menu"><i></i><i></i><i></i></button><b>SPIDER XTREINOS</b><a href="#entrar" id="lgin" class="lg">Entrar</a></header>
 <div id="dim" onclick="menu(0)"></div>
-<div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#" onclick="menu(0)">Estatísticas ›</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">Área do organizador</a></div>
+<div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#estatisticas" onclick="menu(0)">Estatísticas ›</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">Área do organizador</a></div>
 <main id="app"><p class="muted">Carregando...</p></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -142,7 +142,7 @@ const ttl={},ttlBusy=new Set();
 let ev=null,teams=[],contacts={},user=null,tab='i',at='e',cur=0,msg=null,busy=false;
 let wk=[];
 let regras=null,rd=null,ew='',ow=null,cw=null,lastReg=null,redes=null,rdl=null;
-let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=null,rview=null,unRv=()=>{},rmf={i:'',p:''},tAt=0,aAt=0,wAt=0,statsMeta=null,stBusy=false,stMsg='',stMsgC='muted',statsPublic=null,statsPublicBusy=false,statsPublicAt=0;
+let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=null,rview=null,unRv=()=>{},rmf={i:'',p:''},tAt=0,aAt=0,wAt=0,statsMeta=null,stBusy=false,stMsg='',stMsgC='muted',statsPublic=null,statsPublicBusy=false,statsPublicAt=0,statsSearch='',statsTeam=null,statsTeamBusy=false,statsTeamKey='';
 let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
@@ -838,20 +838,39 @@ async function loadPublicStats(force=false){
   }catch(e){console.error('Erro ao carregar estatísticas públicas:',e);statsPublic={error:true};statsPublicAt=0}
   statsPublicBusy=false;render();
 }
-function publicStatsView(){
+async function loadStatsTeam(key){
+  if(!key)return;
+  statsTeamKey=key;statsTeam=null;statsTeamBusy=true;render();
+  try{const q=await getDoc(doc(db,'stats','t_'+key));statsTeam=q.exists()?q.data():null}
+  catch(e){console.error('Erro ao carregar estatísticas do time:',e);statsTeam={error:true}}
+  statsTeamBusy=false;render();
+}
+function statsSearchSet(v){statsSearch=v;statsTeamKey='';statsTeam=null;render()}
+function statsDate(s){if(!s)return '—';const d=new Date(s+'T12:00:00-03:00');return Number.isNaN(d.getTime())?String(s):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
+function statsPublicView(){
   if(!statsPublic&&!statsPublicBusy)loadPublicStats();
   if(statsPublicBusy&&!statsPublic)return '<h1>Estatísticas</h1><p class="muted">Carregando estatísticas...</p>';
   if(!statsPublic)return '<h1>Estatísticas</h1><p class="muted">Não foi possível carregar agora.</p><button class="b p" onclick="loadPublicStats(true)">Tentar novamente</button>';
   if(statsPublic.error)return '<h1>Estatísticas</h1><p class="warn">Falha ao carregar os dados. Tente novamente.</p><button class="b p" onclick="loadPublicStats(true)">Tentar novamente</button>';
-  const rank=statsPublic.rank||{},teams=statsPublic.times&&statsPublic.times.list||[],meta=statsPublic.meta||{},home=statsPublic.home||{};
-  if(!statsPublic.meta)return '<button class="b" onclick="location.hash=\'#\'">← Voltar</button><h1>Estatísticas</h1><p class="muted">As estatísticas ainda não foram calculadas. O organizador precisa abrir o painel e tocar em “Atualizar estatísticas”.</p>';
-  const updated=meta.updatedAt&&meta.updatedAt.toDate?meta.updatedAt.toDate().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
-  const list=(arr,label)=>arr&&arr.length?'<div class="card" style="padding:0 14px;margin:8px 0 16px"><h2>'+label+'</h2>'+arr.slice(0,10).map((x,i)=>`<div class="rrow"><span><b>${i+1}. ${esc(x.nick||x.name||'—')}</b>${x.team?' · '+esc(x.team):''}</span><b>${esc(x.v??'—')}</b></div>`).join('')+'</div>':'<p class="muted">Ainda sem dados.</p>';
-  const counts=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0"><div class="card" style="padding:14px;text-align:center"><b style="font-size:28px;color:var(--ac)">${meta.teams||0}</b><div class="muted">Times</div></div><div class="card" style="padding:14px;text-align:center"><b style="font-size:28px;color:var(--ac)">${meta.players||0}</b><div class="muted">Jogadores</div></div><div class="card" style="padding:14px;text-align:center"><b style="font-size:28px;color:var(--ac)">${meta.events||0}</b><div class="muted">X-treinos</div></div></div>`;
-  return `<button class="b" onclick="location.hash='#'">← Voltar</button><h1>Estatísticas</h1><p class="muted">Rankings, recordes, times e jogadores${updated?' · Atualizado '+esc(updated):''}</p>${counts}`
-    +list(rank.kills,'Ranking de abates')+list(rank.queda,'Maior número de abates em uma queda')+list(rank.xtreino,'Melhores x-treinos')+list(rank.xtreinos,'Mais x-treinos jogados')
-    +'<h2>Times cadastrados</h2>'+(teams.length?'<div class="card" style="padding:0 14px">'+teams.slice(0,30).map((t,i)=>`<div class="rrow"><span>${i+1}. <b>${esc(t.name||'Time')}</b></span><span class="muted">${t.x||0} x-treinos</span></div>`).join('')+'</div>':'<p class="muted">Ainda sem times nas estatísticas.</p>')
-    +'<button class="b" onclick="loadPublicStats(true)">Atualizar dados</button>';
+  const rank=statsPublic.rank||{},teams=statsPublic.times&&statsPublic.times.list||[],meta=statsPublic.meta||{},home=statsPublic.home||{},wk=home.week||{},mo=home.month||{},rec=home.records||{};
+  if(!statsPublic.meta)return '<h1>Estatísticas</h1><p class="muted">As estatísticas ainda não foram calculadas. O organizador precisa abrir o painel e tocar em “Atualizar estatísticas”.</p>';
+  const season=home.season;
+  const seasonText=season?`Season ${season.n} · ${statsDate(season.from)} a ${statsDate(season.to)}`:'Season atual';
+  const filtered=teams.filter(t=>(t.name||'').toLocaleLowerCase('pt-BR').includes(statsSearch.toLocaleLowerCase('pt-BR'))).slice(0,8);
+  const row=(label,value,sub='')=>`<div class="rrow"><span><b>${esc(label)}</b>${sub?`<div class="muted">${esc(sub)}</div>`:''}</span><b>${esc(value==null?'—':String(value))}</b></div>`;
+  const list=(arr,label,unit='')=>`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>${label}</h2>${arr&&arr.length?arr.slice(0,5).map((x,i)=>row(`${i+1}. ${x.nick||x.name||'—'}`,`${x.v??x.pts??x.kills??'—'}${unit}`,x.team||'')).join(''):'<p class="muted">Ainda sem dados.</p>'}</div>`;
+  const last=home.last;
+  let h='<button class="b" onclick="location.hash=\'#\'">← Voltar</button><h1>Estatísticas</h1><p class="muted">'+esc(seasonText)+'</p>';
+  h+='<label class="f"><span>Pesquise um time do SPIDER XTREINOS</span><input type="search" placeholder="Digite o nome do time..." value="'+esc(statsSearch)+'" oninput="statsSearchSet(this.value)"></label>';
+  if(statsSearch){h+='<div class="card" style="padding:8px 14px;margin:8px 0">'+(filtered.length?filtered.map(t=>`<button class="b" style="display:block;width:100%;text-align:left;margin:5px 0" onclick="loadStatsTeam('${esc(t.key)}')">${esc(t.name)} <span class="muted">· ${t.x||0} x-treinos</span></button>`).join(''):'<p class="muted">Nenhum time encontrado.</p>')+'</div>'}
+  if(statsTeamKey){if(statsTeamBusy)h+='<p class="muted">Carregando dados do time...</p>';else if(!statsTeam)h+='<p class="muted">Ainda não há estatísticas para esse time nesta Season.</p>';else if(statsTeam.error)h+='<p class="warn">Não foi possível carregar o time.</p>';else h+=`<div class="card" style="padding:14px;margin:10px 0"><h2>${esc(statsTeam.name||'Time')}</h2>${row('X-treinos',statsTeam.xtreinos||0)}${row('Booyahs',statsTeam.booyahs||0)}${row('Recorde de abates em uma queda',statsTeam.bestQueda||0)}${row('Maior número de abates em um dia',statsTeam.bestDay||0)}${statsTeam.players&&statsTeam.players.length?'<h3>Jogadores do time</h3>'+statsTeam.players.map((p,i)=>row(`${i+1}. ${p.nick}`,p.kills+' abates')).join(''):''}</div>`}
+  const wTeams=wk.teams||[],from=statsDate(wk.from),to=statsDate(wk.to);
+  h+=`<div class="card" style="padding:14px;margin:12px 0"><h2>Melhor time da semana</h2><p class="muted">Semana de ${from} a ${to}</p>${wTeams.length?wTeams.slice(0,3).map((t,i)=>row(`${i+1}. ${t.name}`,`${t.pts||0} pontos`,`${t.kills||0} abates · ${t.booyahs||0} Booyah(s)`)).join(''):'<p class="muted">Nenhum x-treino nesta semana ainda.</p>'}</div>`;
+  h+=list(mo.players,'Melhores jogadores do mês',' abates');
+  h+=`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>Recordes</h2>${rec.queda?row('Mais abates em uma queda',rec.queda.v,rec.queda.nick+' · '+(rec.queda.event||'')):'<p class="muted">Ainda sem recorde de queda.</p>'}${rec.dayPlayer?row('Mais abates em um dia',rec.dayPlayer.v,rec.dayPlayer.nick+' · '+rec.dayPlayer.day):''}${rec.teamPoints?row('Maior pontuação de time',rec.teamPoints.v,rec.teamPoints.name+' · '+(rec.teamPoints.event||'')):''}${rec.teamBooyahs?row('Mais Booyahs em um x-treino',rec.teamBooyahs.v,rec.teamBooyahs.name+' · '+(rec.teamBooyahs.event||'')):''}</div>`;
+  h+=`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>Último x-treino</h2>${last?row(last.name||'X-treino',statsDate(new Date(last.date).toISOString().slice(0,10)),last.when||'')+(last.teams||[]).map((t,i)=>row(`${i+1}. ${t.name}`,t.pts+' pts')).join(''):'<p class="muted">Nenhum x-treino registrado ainda.</p>'}</div>`;
+  h+=`<p class="muted">${meta.teams||0} times · ${meta.players||0} jogadores · ${meta.events||0} x-treinos</p><button class="b" onclick="loadPublicStats(true)">Atualizar dados</button>`;
+  return h;
 }
 const statsBtn=()=>'<a class="card rede" href="#estatisticas" style="margin:12px 0"><span class="nm">Estatísticas<span class="sub">Rankings, recordes, times e jogadores</span></span><span class="go">›</span></a>';
 function pubView(){
@@ -935,6 +954,7 @@ Object.assign(window,{
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
+  statsSearchSet(v){statsSearchSet(v)},loadStatsTeam(key){loadStatsTeam(key)},
   runStats(){runStats()},
   menu:o=>{document.body.classList.toggle('menu',!!o)},
   srm:(k,v)=>{rmf[k]=v},
@@ -1196,7 +1216,7 @@ function banner(){return user&&meReady&&!me?'<div class="card" style="padding:14
 function render(){
   const h=location.hash,p=h==='#admin'?'admin':h==='#redes'?'redes':h==='#entrar'?'entrar':h==='#perfil'?'perfil':h==='#times'?'times':h==='#estatisticas'?'estatisticas':h==='#meutime'?'meutime':h==='#calls'?'calls':h.startsWith('#jogador/')?'jogador':'inicio';
   const sc=[...document.querySelectorAll('.mapbox')].map(e=>[e.scrollLeft,e.scrollTop]);
-  $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?publicStatsView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
+  $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?statsPublicView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
   document.querySelectorAll('.mapbox').forEach((e,i)=>{if(sc[i]){e.scrollLeft=sc[i][0];e.scrollTop=sc[i][1]}});
   [['m1','inicio'],['m2','times'],['m3','meutime'],['m4','perfil'],['m5','redes'],['m6','admin']].forEach(([id,k])=>$(id).classList.toggle('on',k===p||(k==='perfil'&&p==='entrar')));
   const l=$('lgin');l.textContent=user?'Perfil':'Entrar';l.setAttribute('href',user?'#perfil':'#entrar');
