@@ -100,6 +100,11 @@ a.b{display:inline-block;text-decoration:none}
 .ptt.lv2{background:linear-gradient(135deg,#f2f5ff,#c7cfe8 55%,#8f9bc0);color:#10163a}
 .ptt.lv3{background:linear-gradient(135deg,#ffd36a,#ffb020 55%,#c9810a);color:#1a1300}
 .ptr{display:flex;flex-direction:column;gap:2px;padding:10px 0}.ptr+.ptr{border-top:1px solid rgba(239,35,60,.32)}.ptr span{color:#c7aeb7;font-size:14px}
+
+.visual-preview{display:block;width:100%;max-height:180px;object-fit:cover;border:1px solid var(--ln);border-radius:10px;background:#09090d;margin:8px 0}
+.visual-logo{max-height:110px;object-fit:contain;background:#09090d;padding:12px}
+.visual-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.visual-actions button{flex:1}
 </style>
 </head>
 <body>
@@ -147,6 +152,7 @@ let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
 let adminTeamData=[],adminTq='',adminTeamsBusy=false;
+let visualSaved={background:'',logo:''},visualDraft={background:null,logo:null};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
 const inAdmin=()=>location.hash==='#admin';
@@ -199,6 +205,7 @@ const DEFAULT_REGRAS=[
 ];
 const curRegras=()=>regras!==null?regras:DEFAULT_REGRAS;   /* o texto padrão só aparece se as regras nunca foram salvas */
 onSnapshot(doc(db,'config','redes'),s=>{const a=s.exists()?s.data().links:null;redes=Array.isArray(a)?a:null;render()},()=>{});
+onSnapshot(doc(db,'config','interface'),s=>{const d=s.exists()?s.data():{};visualSaved={background:typeof d.background==='string'?d.background:'',logo:typeof d.logo==='string'?d.logo:''};applyVisual();render()},()=>{});
 onSnapshot(doc(db,'config','regras'),s=>{const a=s.exists()?s.data().sections:null;regras=Array.isArray(a)?a:null;render()},()=>{});
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const p2=n=>String(n).padStart(2,'0');
@@ -864,16 +871,59 @@ function adminTeamsHtml(){
   }).join('');
   return h;
 }
+function visualAdmin(){
+  const bg=visualDraft.background===null?visualSaved.background:visualDraft.background;
+  const logo=visualDraft.logo===null?visualSaved.logo:visualDraft.logo;
+  return `<h2>Visual do site</h2><p class="muted">Escolha uma imagem de fundo e uma logo. Ao salvar, todos os visitantes verão a alteração. Use imagens leves; cada arquivo será comprimido automaticamente.</p>
+  <div class="card" style="padding:12px"><b>Imagem de fundo</b><input type="file" accept="image/*" onchange="visualFile('background',this.files[0])"><img class="visual-preview" id="visualBgPreview" src="${bg||''}" style="${bg?'':'display:none'}"><div class="visual-actions"><button class="b" onclick="visualClear('background')">Remover fundo</button></div></div>
+  <div class="card" style="padding:12px"><b>Logo</b><input type="file" accept="image/*" onchange="visualFile('logo',this.files[0])"><img class="visual-preview visual-logo" id="visualLogoPreview" src="${logo||''}" style="${logo?'':'display:none'}"><div class="visual-actions"><button class="b" onclick="visualClear('logo')">Remover logo</button></div></div>
+  <p class="muted">As alterações só ficam públicas depois de tocar em Salvar visual.</p>${noteHtml()}<div class="visual-actions"><button class="b p" onclick="saveVisual()">Salvar visual para todos</button><button class="b" onclick="resetVisual()">Restaurar padrão</button></div>`;
+}
+function applyVisual(){
+  const bg=visualSaved.background||'';
+  document.body.style.background=bg?'linear-gradient(rgba(5,4,8,.72),rgba(5,4,8,.82)),url("'+bg+'") center/cover fixed':'radial-gradient(ellipse at 50% 0%,#4a101c 0%,#1b0a11 36%,#08070b 72%,#020203 100%)';
+  document.querySelectorAll('.bar b,#drawer .t').forEach(el=>{
+    if(visualSaved.logo){el.innerHTML='<img alt="Logo SPIDER XTREINOS" src="'+visualSaved.logo+'" style="max-height:38px;max-width:150px;object-fit:contain;vertical-align:middle">';}
+    else el.textContent='SPIDER XTREINOS';
+  });
+}
+async function visualFile(which,file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){note('Escolha um arquivo de imagem.','warn');return render()}
+  try{
+    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
+    const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data});
+    const max=which==='background'?1600:700,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
+    let quality=.82,out=c.toDataURL('image/webp',quality);
+    while(out.length>360000&&quality>.35){quality-=.08;out=c.toDataURL('image/webp',quality)}
+    if(out.length>420000){note('A imagem ficou muito grande. Escolha uma imagem menor.','warn');return render()}
+    visualDraft[which]=out;note('Imagem pronta para salvar.','ok');render();
+  }catch(e){console.error(e);note('Não foi possível carregar essa imagem.','warn');render()}
+}
+function visualClear(which){visualDraft[which]='';render()}
+function saveVisual(){
+  if(!isAdm()){note('Somente o organizador pode alterar o visual.','warn');return render()}
+  const data={background:visualDraft.background===null?visualSaved.background:visualDraft.background,logo:visualDraft.logo===null?visualSaved.logo:visualDraft.logo};
+  if((data.background||'').length+(data.logo||'').length>760000){note('As imagens juntas ficaram grandes demais. Reduza uma delas.','warn');return render()}
+  guard(async()=>{await setDoc(doc(db,'config','interface'),{...data,updatedAt:serverTimestamp(),updatedBy:user.uid});visualDraft={background:null,logo:null}},'Visual salvo para todos os visitantes.');
+}
+function resetVisual(){
+  if(!isAdm())return;
+  if(!confirm('Restaurar o fundo e a logo padrão para todos os visitantes?'))return;
+  guard(async()=>{await setDoc(doc(db,'config','interface'),{background:'',logo:'',updatedAt:serverTimestamp(),updatedBy:user.uid});visualDraft={background:null,logo:null}},'Visual padrão restaurado.');
+}
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d'].includes(at)?evTabs(true):'');
+  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto'],['v','Visual / Logo']],at,'ga')+(['e','t','m','q','k','s','d'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
     h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
-  }else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
+  }else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(at==='v'){h+=visualAdmin()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
     h+=teams.length?teams.map((t,i)=>{const c=contacts[t.id]||{},w=String(c.whatsapp||''),link=w?'https://wa.me/'+(w.length<=11?'55'+w:w):'';
@@ -901,7 +951,7 @@ async function guard(fn,okMsg){
   render();
 }
 Object.assign(window,{
-  render,
+  render,visualFile,saveVisual,resetVisual,visualClear,
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
@@ -1172,7 +1222,7 @@ function render(){
   $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
   document.querySelectorAll('.mapbox').forEach((e,i)=>{if(sc[i]){e.scrollLeft=sc[i][0];e.scrollTop=sc[i][1]}});
   [['m1','inicio'],['m2','times'],['m3','meutime'],['m4','perfil'],['m5','redes'],['m6','admin']].forEach(([id,k])=>$(id).classList.toggle('on',k===p||(k==='perfil'&&p==='entrar')));
-  const l=$('lgin');l.textContent=user?'Perfil':'Entrar';l.setAttribute('href',user?'#perfil':'#entrar');
+  const l=$('lgin');l.textContent=user?'Perfil':'Entrar';l.setAttribute('href',user?'#perfil':'#entrar');applyVisual();
 }
 (function(){
   const bg=$('bg');let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
