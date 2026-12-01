@@ -100,6 +100,28 @@ a.b{display:inline-block;text-decoration:none}
 .ptt.lv2{background:linear-gradient(135deg,#f2f5ff,#c7cfe8 55%,#8f9bc0);color:#10163a}
 .ptt.lv3{background:linear-gradient(135deg,#ffd36a,#ffb020 55%,#c9810a);color:#1a1300}
 .ptr{display:flex;flex-direction:column;gap:2px;padding:10px 0}.ptr+.ptr{border-top:1px solid rgba(239,35,60,.32)}.ptr span{color:#c7aeb7;font-size:14px}
+
+.sx-pill{display:inline-block;margin:6px 0 14px;padding:4px 13px;border-radius:999px;border:1px solid #ffb020;color:#ffb020;background:rgba(255,176,32,.1);font:600 14px "Barlow Condensed",sans-serif}
+.sx-search{position:relative;margin-bottom:12px}
+.sx-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mu);fill:none;stroke-width:2;stroke-linecap:round}
+.sx-search input{padding:16px 14px 16px 46px;border-radius:14px;font-size:17px;border-color:#ffb020}
+details.sx{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:12px;overflow:hidden}
+details.sx>summary{display:flex;align-items:center;justify-content:space-between;padding:20px;cursor:pointer;list-style:none;font:700 22px "Barlow Condensed",sans-serif}
+details.sx>summary::-webkit-details-marker{display:none}
+details.sx>summary:after{content:"";width:9px;height:9px;border-right:2.5px solid var(--tx);border-bottom:2.5px solid var(--tx);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details.sx[open]>summary:after{transform:rotate(225deg)}
+details.sx .sxb{padding:0 20px 16px}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.rrow .muted{font-size:13px}.rrow>b:last-child{font:700 20px "Barlow Condensed",sans-serif;color:#ffb020;white-space:nowrap}
+.sx-h{font:700 24px "Barlow Condensed",sans-serif;margin:26px 0 10px}
+.sx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sx-grid button{padding:20px 8px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:600 17px Barlow,sans-serif;cursor:pointer}
+.sx-grid button.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.sx-ev{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;cursor:pointer}
+.sx-ev b{display:block;font:600 18px Barlow,sans-serif}.sx-ev small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+.sx-ev i{font:700 22px "Barlow Condensed",sans-serif;color:#ffb020;font-style:normal}
+.sx-more{display:block;margin:6px 0 0 auto;background:none;border:0;color:var(--mu);font:500 15px Barlow,sans-serif;cursor:pointer;padding:6px 0}
+.sx-tb{width:100%;border-collapse:collapse}.sx-tb td,.sx-tb th{padding:8px 4px;text-align:center;font-size:14px;border-top:1px solid var(--ln)}.sx-tb td:nth-child(2),.sx-tb th:nth-child(2){text-align:left}
 </style>
 </head>
 <body>
@@ -142,7 +164,7 @@ const ttl={},ttlBusy=new Set();
 let ev=null,teams=[],contacts={},user=null,tab='i',at='e',cur=0,msg=null,busy=false;
 let wk=[];
 let regras=null,rd=null,ew='',ow=null,cw=null,lastReg=null,redes=null,rdl=null;
-let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=null,rview=null,unRv=()=>{},rmf={i:'',p:''},tAt=0,aAt=0,wAt=0,statsMeta=null,stBusy=false,stMsg='',stMsgC='muted',statsPublic=null,statsPublicBusy=false,statsPublicAt=0,statsSearch='',statsTeam=null,statsTeamBusy=false,statsTeamKey='';
+let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=null,rview=null,unRv=()=>{},rmf={i:'',p:''},tAt=0,aAt=0,wAt=0,statsMeta=null,stBusy=false,stMsg='',stMsgC='muted',statsPublic=null,statsPublicBusy=false,statsPublicAt=0,statsSearch='',statsOpen={},statsRk='',statsAll=false,statsEv=null,statsEvBusy=false,statsTeam=null,statsTeamBusy=false,statsTeamKey='';
 let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
@@ -846,30 +868,72 @@ async function loadStatsTeam(key){
   statsTeamBusy=false;render();
 }
 function statsSearchSet(v){statsSearch=v;statsTeamKey='';statsTeam=null;render()}
+
+const RKS={kills:['Abates totais','abates'],queda:['Recorde por queda','abates'],xtreino:['Melhor x-treino','abates'],xtreinos:['Mais x-treinos','x-treinos']};
+function statsToggle(k,o){statsOpen[k]=o}
+function statsRank(k){statsRk=statsRk===k?'':k;render();const e=document.getElementById('sx-rk');if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function statsAllSet(v){statsAll=v;render()}
+async function loadStatsEv(id){
+  if(statsEv&&statsEv.id===id){statsEv=null;render();return}
+  statsEv={id};statsEvBusy=true;render();
+  try{const q=await getDoc(doc(db,'stats','e_'+id));statsEv=q.exists()?{id,...q.data()}:{id,missing:true}}
+  catch(e){console.error(e);statsEv={id,error:true}}
+  statsEvBusy=false;render();
+}
+function statsSearchInput(el){
+  const pos=el.selectionStart;statsSearchSet(el.value);
+  const n=document.getElementById('sx-in');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
+}
 function statsDate(s){if(!s)return '—';const d=new Date(s+'T12:00:00-03:00');return Number.isNaN(d.getTime())?String(s):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
 function statsPublicView(){
   if(!statsPublic&&!statsPublicBusy)loadPublicStats();
   if(statsPublicBusy&&!statsPublic)return '<h1>Estatísticas</h1><p class="muted">Carregando estatísticas...</p>';
   if(!statsPublic)return '<h1>Estatísticas</h1><p class="muted">Não foi possível carregar agora.</p><button class="b p" onclick="loadPublicStats(true)">Tentar novamente</button>';
   if(statsPublic.error)return '<h1>Estatísticas</h1><p class="warn">Falha ao carregar os dados. Tente novamente.</p><button class="b p" onclick="loadPublicStats(true)">Tentar novamente</button>';
-  const rank=statsPublic.rank||{},teams=statsPublic.times&&statsPublic.times.list||[],meta=statsPublic.meta||{},home=statsPublic.home||{},wk=home.week||{},mo=home.month||{},rec=home.records||{};
   if(!statsPublic.meta)return '<h1>Estatísticas</h1><p class="muted">As estatísticas ainda não foram calculadas. O organizador precisa abrir o painel e tocar em “Atualizar estatísticas”.</p>';
-  const season=home.season;
-  const seasonText=season?`Season ${season.n} · ${statsDate(season.from)} a ${statsDate(season.to)}`:'Season atual';
+  const rank=statsPublic.rank||{},teams=(statsPublic.times&&statsPublic.times.list)||[],meta=statsPublic.meta||{},home=statsPublic.home||{},wk=home.week||{},mo=home.month||{},rec=home.records||{},xl=(statsPublic.xtreinos&&statsPublic.xtreinos.list)||[];
+  const season=home.season,seasonText=season?`Season ${season.n} · ${statsDate(season.from)} a ${statsDate(season.to)}`:'Season atual';
   const filtered=teams.filter(t=>(t.name||'').toLocaleLowerCase('pt-BR').includes(statsSearch.toLocaleLowerCase('pt-BR'))).slice(0,8);
   const row=(label,value,sub='')=>`<div class="rrow"><span><b>${esc(label)}</b>${sub?`<div class="muted">${esc(sub)}</div>`:''}</span><b>${esc(value==null?'—':String(value))}</b></div>`;
-  const list=(arr,label,unit='')=>`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>${label}</h2>${arr&&arr.length?arr.slice(0,5).map((x,i)=>row(`${i+1}. ${x.nick||x.name||'—'}`,`${x.v??x.pts??x.kills??'—'}${unit}`,x.team||'')).join(''):'<p class="muted">Ainda sem dados.</p>'}</div>`;
-  const last=home.last;
-  let h='<button class="b" onclick="location.hash=\'#\'">← Voltar</button><h1>Estatísticas</h1><p class="muted">'+esc(seasonText)+'</p>';
-  h+='<label class="f"><span>Pesquise um time do SPIDER XTREINOS</span><input type="search" placeholder="Digite o nome do time..." value="'+esc(statsSearch)+'" oninput="statsSearchSet(this.value)"></label>';
+  const none=t=>`<p class="muted" style="margin:0">${t}</p>`;
+  const acc=(k,title,body)=>`<details class="sx"${statsOpen[k]?' open':''} ontoggle="statsToggle('${k}',this.open)"><summary>${title}</summary><div class="sxb">${body}</div></details>`;
+  let h='<button class="b" onclick="location.hash=\'#\'">← Voltar</button><h1 style="margin-top:14px">Estatísticas</h1><p class="muted" style="margin:0;font-size:17px">Pesquise um time do SPIDER XTREINOS</p><span class="sx-pill">'+esc(seasonText)+'</span>';
+  h+='<div class="sx-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sx-in" type="search" placeholder="Nome do time" autocomplete="off" value="'+esc(statsSearch)+'" oninput="statsSearchInput(this)"></div>';
   if(statsSearch){h+='<div class="card" style="padding:8px 14px;margin:8px 0">'+(filtered.length?filtered.map(t=>`<button class="b" style="display:block;width:100%;text-align:left;margin:5px 0" onclick="loadStatsTeam('${esc(t.key)}')">${esc(t.name)} <span class="muted">· ${t.x||0} x-treinos</span></button>`).join(''):'<p class="muted">Nenhum time encontrado.</p>')+'</div>'}
-  if(statsTeamKey){if(statsTeamBusy)h+='<p class="muted">Carregando dados do time...</p>';else if(!statsTeam)h+='<p class="muted">Ainda não há estatísticas para esse time nesta Season.</p>';else if(statsTeam.error)h+='<p class="warn">Não foi possível carregar o time.</p>';else h+=`<div class="card" style="padding:14px;margin:10px 0"><h2>${esc(statsTeam.name||'Time')}</h2>${row('X-treinos',statsTeam.xtreinos||0)}${row('Booyahs',statsTeam.booyahs||0)}${row('Recorde de abates em uma queda',statsTeam.bestQueda||0)}${row('Maior número de abates em um dia',statsTeam.bestDay||0)}${statsTeam.players&&statsTeam.players.length?'<h3>Jogadores do time</h3>'+statsTeam.players.map((p,i)=>row(`${i+1}. ${p.nick}`,p.kills+' abates')).join(''):''}</div>`}
-  const wTeams=wk.teams||[],from=statsDate(wk.from),to=statsDate(wk.to);
-  h+=`<div class="card" style="padding:14px;margin:12px 0"><h2>Melhor time da semana</h2><p class="muted">Semana de ${from} a ${to}</p>${wTeams.length?wTeams.slice(0,3).map((t,i)=>row(`${i+1}. ${t.name}`,`${t.pts||0} pontos`,`${t.kills||0} abates · ${t.booyahs||0} Booyah(s)`)).join(''):'<p class="muted">Nenhum x-treino nesta semana ainda.</p>'}</div>`;
-  h+=list(mo.players,'Melhores jogadores do mês',' abates');
-  h+=`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>Recordes</h2>${rec.queda?row('Mais abates em uma queda',rec.queda.v,rec.queda.nick+' · '+(rec.queda.event||'')):'<p class="muted">Ainda sem recorde de queda.</p>'}${rec.dayPlayer?row('Mais abates em um dia',rec.dayPlayer.v,rec.dayPlayer.nick+' · '+rec.dayPlayer.day):''}${rec.teamPoints?row('Maior pontuação de time',rec.teamPoints.v,rec.teamPoints.name+' · '+(rec.teamPoints.event||'')):''}${rec.teamBooyahs?row('Mais Booyahs em um x-treino',rec.teamBooyahs.v,rec.teamBooyahs.name+' · '+(rec.teamBooyahs.event||'')):''}</div>`;
-  h+=`<div class="card" style="padding:12px 14px;margin:10px 0"><h2>Último x-treino</h2>${last?row(last.name||'X-treino',statsDate(new Date(last.date).toISOString().slice(0,10)),last.when||'')+(last.teams||[]).map((t,i)=>row(`${i+1}. ${t.name}`,t.pts+' pts')).join(''):'<p class="muted">Nenhum x-treino registrado ainda.</p>'}</div>`;
-  h+=`<p class="muted">${meta.teams||0} times · ${meta.players||0} jogadores · ${meta.events||0} x-treinos</p><button class="b" onclick="loadPublicStats(true)">Atualizar dados</button>`;
+  if(statsTeamKey){if(statsTeamBusy)h+='<p class="muted">Carregando dados do time...</p>';else if(!statsTeam)h+='<p class="muted">Ainda não há estatísticas para esse time nesta Season.</p>';else if(statsTeam.error)h+='<p class="warn">Não foi possível carregar o time.</p>';else h+=`<div class="card" style="padding:14px;margin:10px 0"><h2 style="margin-top:0">${esc(statsTeam.name||'Time')}</h2>${row('X-treinos',statsTeam.xtreinos||0)}${row('Booyahs',statsTeam.booyahs||0)}${row('Recorde de abates em uma queda',statsTeam.bestQueda||0)}${row('Maior número de abates em um dia',statsTeam.bestDay||0)}${statsTeam.players&&statsTeam.players.length?'<h3>Jogadores do time</h3>'+statsTeam.players.map((p,i)=>row(`${i+1}. ${p.nick}`,p.kills+' abates')).join(''):''}</div>`}
+  /* Melhor time da semana */
+  const wT=wk.teams||[];
+  h+=acc('week','Melhor time da semana',`<p class="muted" style="margin:0 0 6px">Semana de ${statsDate(wk.from)} a ${statsDate(wk.to)}</p>`+(wT.length?wT.slice(0,3).map((t,i)=>row(`${i+1}. ${t.name}`,`${t.pts||0} pts`,`${t.kills||0} abates · ${t.booyahs||0} Booyah(s)`)).join(''):none('Nenhum x-treino nesta semana ainda.')));
+  /* Melhores jogadores do mês */
+  const mP=mo.players||[];
+  h+=acc('month','Melhores jogadores do mês',mP.length?mP.map((x,i)=>row(`${i+1}. ${x.nick||'—'}`,`${x.v} abates`,x.team||'')).join(''):none('Ainda sem dados.'));
+  /* Recordes */
+  const rc=[rec.queda?row('Mais abates em uma queda',rec.queda.v,rec.queda.nick+' · '+(rec.queda.event||'')):'',rec.dayPlayer?row('Mais abates em um dia (jogador)',rec.dayPlayer.v,rec.dayPlayer.nick+' · '+statsDate(rec.dayPlayer.day)):'',rec.dayTeam?row('Mais abates em um dia (time)',rec.dayTeam.v,rec.dayTeam.name+' · '+statsDate(rec.dayTeam.day)):'',rec.teamPoints?row('Maior pontuação de time',rec.teamPoints.v,rec.teamPoints.name+' · '+(rec.teamPoints.event||'')):'',rec.teamBooyahs?row('Mais Booyahs em um x-treino',rec.teamBooyahs.v,rec.teamBooyahs.name+' · '+(rec.teamBooyahs.event||'')):''].join('');
+  h+=acc('rec','Recordes',rc||none('Ainda sem recordes.'));
+  /* Último x-treino */
+  const last=home.last,dd=d=>statsDate(new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}));
+  h+=acc('last','Último x-treino',last?`<p class="muted" style="margin:0 0 6px">${esc(last.name||'X-treino')} · ${dd(last.date)}</p>`+(last.teams||[]).map((t,i)=>row(`${i+1}. ${t.name}`,t.pts+' pts',`${t.kills||0} abates · ${t.booyahs||0} Booyah(s)`)).join(''):none('Nenhum x-treino registrado ainda.'));
+  /* Rankings */
+  h+='<div class="sx-h">Rankings</div><div class="sx-grid">'+Object.keys(RKS).map(k=>`<button class="${statsRk===k?'on':''}" onclick="statsRank('${k}')">${RKS[k][0]}</button>`).join('')+'</div>';
+  if(statsRk){const L=rank[statsRk]||[];h+=`<div id="sx-rk" class="card" style="padding:6px 16px 10px;margin:12px 0 0"><h2 style="margin:12px 0 6px">${RKS[statsRk][0]}</h2>${L.length?L.map((x,i)=>row(`${i+1}. ${x.nick||'—'}`,`${x.v} ${RKS[statsRk][1]}`,x.team||'')).join(''):none('Ainda sem dados.')}</div>`}
+  /* Últimos x-treinos */
+  h+='<div class="sx-h">Últimos x-treinos</div>';
+  if(!xl.length)h+=none('Nenhum x-treino registrado ainda.');
+  (statsAll?xl:xl.slice(0,3)).forEach(e=>{
+    const open=statsEv&&statsEv.id===e.id;
+    h+=`<button class="sx-ev" onclick="loadStatsEv('${esc(e.id)}')"><span><b>${esc(e.name||'X-treino')}</b><small>Campeão: ${esc(e.champion||'—')}</small></span><i>${dd(e.date)}</i></button>`;
+    if(open){
+      if(statsEvBusy)h+='<p class="muted" style="margin:-4px 0 10px">Carregando...</p>';
+      else if(statsEv.error)h+='<p class="warn">Não foi possível carregar.</p>';
+      else if(statsEv.missing)h+='<p class="muted">Sem detalhes para este x-treino.</p>';
+      else{
+        const T=statsEv.teams||[],P=statsEv.players||[];
+        h+=`<div class="card" style="padding:12px 14px;margin:-2px 0 12px"><table class="sx-tb"><tr><th>#</th><th>Time</th><th>Pts</th><th>Abates</th><th>Booyah</th></tr>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td><b>${t.pts}</b></td><td>${t.kills||0}</td><td>${t.booyahs||0}</td></tr>`).join('')}</table>${P.length?'<h3 style="margin:14px 0 4px">Melhores jogadores</h3>'+P.map((p,i)=>row(`${i+1}. ${p.nick}`,p.kills+' abates',p.team||'')).join(''):''}</div>`;
+      }
+    }
+  });
+  if(xl.length>3)h+=`<button class="sx-more" onclick="statsAllSet(${!statsAll})">${statsAll?'Ver menos ‹':'Ver todos ›'}</button>`;
+  h+=`<p class="muted" style="margin-top:22px">${meta.teams||0} times · ${meta.players||0} jogadores · ${meta.events||0} x-treinos</p><button class="b" onclick="loadPublicStats(true)">Atualizar dados</button>`;
   return h;
 }
 const statsBtn=()=>'<a class="card rede" href="#estatisticas" style="margin:12px 0"><span class="nm">Estatísticas<span class="sub">Rankings, recordes, times e jogadores</span></span><span class="go">›</span></a>';
@@ -954,7 +1018,7 @@ Object.assign(window,{
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
-  statsSearchSet(v){statsSearchSet(v)},loadStatsTeam(key){loadStatsTeam(key)},
+  statsSearchSet(v){statsSearchSet(v)},statsToggle,statsRank,statsAllSet,loadStatsEv,statsSearchInput,loadStatsTeam(key){loadStatsTeam(key)},
   runStats(){runStats()},
   menu:o=>{document.body.classList.toggle('menu',!!o)},
   srm:(k,v)=>{rmf[k]=v},
