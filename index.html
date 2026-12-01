@@ -121,7 +121,12 @@ details.sx .sxb{padding:0 20px 16px}
 .sx-ev b{display:block;font:600 18px Barlow,sans-serif}.sx-ev small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
 .sx-ev i{font:700 22px "Barlow Condensed",sans-serif;color:#ffb020;font-style:normal}
 .sx-more{display:block;margin:6px 0 0 auto;background:none;border:0;color:var(--mu);font:500 15px Barlow,sans-serif;cursor:pointer;padding:6px 0}
-.sx-tb{width:100%;border-collapse:collapse}.sx-tb td,.sx-tb th{padding:8px 4px;text-align:center;font-size:14px;border-top:1px solid var(--ln)}.sx-tb td:nth-child(2),.sx-tb th:nth-child(2){text-align:left}
+.sx-tb{width:100%;border-collapse:collapse}
+.status-suspended{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;border:1px solid #ffb020;color:#ffb020;font-size:12px;font-weight:700}
+.status-punished{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;border:1px solid var(--er);color:var(--er);font-size:12px;font-weight:700}
+.disc-card{padding:12px;margin:10px 0}
+.disc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.disc-grid>*{min-width:0}.sx-tb td,.sx-tb th{padding:8px 4px;text-align:center;font-size:14px;border-top:1px solid var(--ln)}.sx-tb td:nth-child(2),.sx-tb th:nth-child(2){text-align:left}
 </style>
 </head>
 <body>
@@ -169,6 +174,8 @@ let calls=[],unCalls=()=>{},cq=1,csel=null,cz=1,cbusy=false;
 let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
 let adminTeamData=[],adminTq='',adminTeamsBusy=false;
+let discipline={punishments:[],suspensions:[]},disciplineReady=false;
+let dform={team:'',type:'warning',points:'5',days:'7',reason:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
 const inAdmin=()=>location.hash==='#admin';
@@ -217,11 +224,13 @@ const DEFAULT_REGRAS=[
  {t:'PONTUAÇÃO (ESTILO FFWS)',x:'Pontos por colocação + 1 ponto por abate.\n1º (Booyah) 12 • 2º 9 • 3º 8 • 4º 7 • 5º 6 • 6º 5\n7º 4 • 8º 3 • 9º 2 • 10º 1 • 11º e 12º 0\nDesempate: mais Booyahs, depois mais abates.'},
  {t:'INSCRIÇÃO',x:'12 vagas por ordem de chegada, sem lista de espera.\nAs inscrições fecham 1 a 2 horas antes do x-treino.\nO ID e a senha da sala são enviados pelos ADMs no grupo.'},
  {t:'REGRAS DAS SALAS',x:'Time que confirmar presença e não aparecer no horário será punido.\nQuem descumprir as regras da sala perde todos os pontos da queda. Em caso de reincidência, o time é removido do x-treino.\nA decisão final é sempre dos ADMs.'},
- {t:'REGRAS DO GRUPO',x:'Respeito entre todos, ADMs e membros: sem xingamentos e sem figurinhas inadequadas.\nNão nos responsabilizamos por mensagens de terceiros. Confie apenas nas mensagens dos ADMs.\nSem premiação: apenas treino e diversão.'}
+ {t:'REGRAS DO GRUPO',x:'Respeito entre todos, ADMs e membros: sem xingamentos e sem figurinhas inadequadas.\nNão nos responsabilizamos por mensagens de terceiros. Confie apenas nas mensagens dos ADMs.\nSem premiação: apenas treino e diversão.'},
+ {t:'PUNIÇÕES',x:'As punições podem incluir advertência, desconto de pontos no ranking, desclassificação do x-treino e suspensão do time. Toda punição deve ter motivo e ficar registrada no histórico. Times suspensos não podem se inscrever durante o prazo; continuam no ranking marcados como Suspenso. A suspensão termina automaticamente ao fim do prazo ou pode ser removida pelo Organizador.'}
 ];
 const curRegras=()=>regras!==null?regras:DEFAULT_REGRAS;   /* o texto padrão só aparece se as regras nunca foram salvas */
 onSnapshot(doc(db,'config','redes'),s=>{const a=s.exists()?s.data().links:null;redes=Array.isArray(a)?a:null;render()},()=>{});
 onSnapshot(doc(db,'config','regras'),s=>{const a=s.exists()?s.data().sections:null;regras=Array.isArray(a)?a:null;render()},()=>{});
+onSnapshot(doc(db,'config','discipline'),s=>{const d=s.exists()?s.data():{};discipline={punishments:Array.isArray(d.punishments)?d.punishments:[],suspensions:Array.isArray(d.suspensions)?d.suspensions:[]};disciplineReady=true;render()},()=>{disciplineReady=false});
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const p2=n=>String(n).padStart(2,'0');
 const fmtWhen=d=>DIAS[d.getDay()]+' · '+d.getHours()+'h'+(d.getMinutes()?p2(d.getMinutes()):'')+' · '+p2(d.getDate())+'/'+p2(d.getMonth()+1);
@@ -230,6 +239,15 @@ const tsMs=v=>v&&v.toMillis?v.toMillis():null;
 const toLocalFrom=ms=>{if(ms===null)return '';const d=new Date(ms);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
 /* Estado das inscrições: 'wait' (ainda não abriram), 'open' ou 'closed'. Vale o botão manual (status) e, se existirem, os horários opensAt/closesAt.
    As regras do Firestore conferem a mesma coisa com o relógio do servidor. */
+function discTime(v){return typeof v==='number'?v:(v&&v.toMillis?v.toMillis():0)}
+function activeSuspension(teamId){
+  const now=Date.now();return (discipline.suspensions||[]).filter(x=>x.teamId===teamId&&!x.removedAt&&discTime(x.until)>now).sort((a,b)=>discTime(b.until)-discTime(a.until))[0]||null;
+}
+function teamSuspended(teamId){return !!activeSuspension(teamId)}
+function suspensionBadge(teamId){const x=activeSuspension(teamId);return x?'<span class="status-suspended">SUSPENSO</span>':''}
+function eventPunishments(teamId,eventId){return (discipline.punishments||[]).filter(x=>x.teamId===teamId&&(!x.eventId||x.eventId===eventId)&&!x.cancelledAt)}
+function eventPenaltyPoints(teamId,eventId){return eventPunishments(teamId,eventId).filter(x=>x.type==='points').reduce((n,x)=>n+Math.max(0,parseInt(x.points,10)||0),0)}
+function eventDisqualified(teamId,eventId){return eventPunishments(teamId,eventId).some(x=>x.type==='disqualified')}
 function regState(e){
   e=e===undefined?ev:e;
   if(!e||e.status!=='open')return 'closed';
@@ -258,7 +276,8 @@ function cdOpenInner(){
   return '<div class="cdl">INSCRIÇÕES ABREM EM</div><div class="cdr">'+(dd?cell(dd,'dias')+'<i>:</i>':'')+cell(p2(hh),'horas')+'<i>:</i>'+cell(p2(mm),'min')+'<i>:</i>'+cell(p2(ss),'seg')+'</div>';
 }
 const cdOpenHtml=()=>regState()==='wait'?`<div class="card cd" id="cdo">${cdOpenInner()}</div>`:'';
-setInterval(()=>{const e=$('cd');if(e)e.innerHTML=cdInner();const o=$('cdo');if(o)o.innerHTML=cdOpenInner();if(!selId&&evList.length){const b=ev&&ev.id;pickEv();if((ev&&ev.id)!==b)render()}const r=regState();if(lastReg===null)lastReg=r;else if(r!==lastReg){lastReg=r;render()}},1000);
+let lastDisciplineStatus='';
+setInterval(()=>{const e=$('cd');if(e)e.innerHTML=cdInner();const o=$('cdo');if(o)o.innerHTML=cdOpenInner();if(!selId&&evList.length){const b=ev&&ev.id;pickEv();if((ev&&ev.id)!==b)render()}const r=regState();if(lastReg===null)lastReg=r;else if(r!==lastReg){lastReg=r;render()}const ds=(discipline.suspensions||[]).filter(x=>!x.removedAt&&discTime(x.until)>Date.now()).map(x=>x.id).sort().join(',');if(ds!==lastDisciplineStatus){lastDisciplineStatus=ds;render()}},1000);
 const curRedes=()=>redes!==null?redes:REDES;   /* os links padrão só aparecem se as redes nunca foram salvas */
 const okUrl=u=>/^https?:\/\/\S+$/i.test(String(u||'').trim());
 function redesView(){
@@ -704,10 +723,11 @@ function lineHtml(){
 const cutoffMs=()=>{const s=startMs();return s===null?null:s-30*60000};
 function enrollBox(){
   if(!ev)return '<p class="muted">Nenhum x-treino marcado no momento.</p>';
-  const enr=teams.some(t=>t.id===slug(team.name)),pc=mem.filter(m=>m.role==='p').length,co=cutoffMs();
+  const teamKey=slug(team.name),sus=activeSuspension(teamKey),enr=teams.some(t=>t.id===teamKey),pc=mem.filter(m=>m.role==='p').length,co=cutoffMs();
   const tb=evTabs();
   let h=(tb?'<p class="muted" style="margin:0 0 4px">Escolha o x-treino:</p>'+tb:'')+`<div class="card" style="padding:14px"><b>${esc(ev.name)}</b><div class="muted">${esc(ev.when||'')}</div>`;
-  if(enr){
+  if(sus){h+=`<p class="warn" style="margin:8px 0">Seu time está <b>Suspenso</b> até ${new Date(discTime(sus.until)).toLocaleString('pt-BR')} e não pode se inscrever. Motivo: ${esc(sus.reason||'—')}</p>`;}
+  else if(enr){
     h+=`<p class="ok" style="margin:8px 0">Time inscrito neste x-treino${(m=>m?' (slot '+m.slot+(m.slot>12?', reserva':'')+')':'')(teams.find(t=>t.id===slug(team.name)))}.</p>`;
     h+=(co!==null&&Date.now()>co)?'<p class="muted">A escalação travou (menos de 30 minutos para começar).</p>':'<p class="muted" style="margin:6px 0">A escalação é enviada sozinha quando você marca titulares e reservas lá embaixo.'+(co!==null?' Trocas até 30 minutos antes do início.':'')+'</p>'+lineHtml();
   }else if(regState()!=='open')h+='<p class="muted" style="margin:8px 0">'+regMsg()+'</p>';
@@ -765,20 +785,22 @@ function calc(){
   if(!ev)return[];
   const pts=ev.pts||[],rs=ev.rounds||[];
   return conf().map(t=>{
-    let p=0,k=0,b=0;const det=[];
+    let p=0,k=0,b=0;const det=[],teamId=t.id;
     rs.forEach((r,qi)=>{
-      const c=r&&r[t.id];if(!c)return;
+      const c=r&&r[teamId];if(!c)return;
       const pl=parseInt(c.p,10),kk=parseInt(c.k,10)||0;
       if(pl>=1&&pl<=12){const pt=(pts[pl-1]||0)+kk;p+=pt;k+=kk;if(pl===1)b++;det.push({q:qi+1,p:pl,k:kk,pt})}
     });
-    return{n:t.name,pts:p,k,b,det};
-  }).filter(r=>r.det.length).sort((a,b)=>b.pts-a.pts||b.b-a.b||b.k-a.k);
+    const deduction=eventPenaltyPoints(teamId,ev.id),disqualified=eventDisqualified(teamId,ev.id);
+    p=Math.max(0,p-deduction);if(disqualified)p=0;
+    return{n:t.name,id:teamId,pts:p,rawPts:p+deduction,deduction,k,b,det,disqualified,suspended:teamSuspended(teamId)};
+  }).filter(r=>r.det.length||r.suspended||r.disqualified).sort((a,b)=>(a.disqualified?1:0)-(b.disqualified?1:0)||b.pts-a.pts||b.b-a.b||b.k-a.k);
 }
 function rankHtml(){
   const rk=calc();
   if(!rk.length)return '<p class="muted">O ranking aparece aqui assim que a primeira queda for lançada.</p>';
-  return rk.map((r,i)=>`<details class="card${i<3?' t3':''}"><summary><span class="ps">${i+1}</span><span class="nm">${esc(r.n)}<span class="sub">${r.k} abates · ${r.b} booyah${r.b===1?'':'s'}</span></span><span class="pt">${r.pts}</span></summary><table><tr><th>Queda</th><th>Colocação</th><th>Abates</th><th>Pontos</th></tr>${r.det.map(d=>`<tr><td>${d.q}</td><td>${d.p}º</td><td>${d.k}</td><td>${d.pt}</td></tr>`).join('')}</table></details>`).join('')
-   +'<p class="muted">Toque em um time para ver queda por queda. Desempate: pontos, booyahs, abates.</p>';
+  return rk.map((r,i)=>`<details class="card${i<3&&!r.disqualified?' t3':''}"><summary><span class="ps">${i+1}</span><span class="nm">${esc(r.n)}${r.suspended?' <span class=\"status-suspended\">SUSPENSO</span>':''}${r.disqualified?' <span class=\"status-punished\">DESCLASSIFICADO</span>':''}<span class="sub">${r.k} abates · ${r.b} booyah${r.b===1?'':'s'}${r.deduction?' · −'+r.deduction+' pts por punição':''}</span></span><span class="pt">${r.pts}</span></summary><table><tr><th>Queda</th><th>Colocação</th><th>Abates</th><th>Pontos</th></tr>${r.det.map(d=>`<tr><td>${d.q}</td><td>${d.p}º</td><td>${d.k}</td><td>${d.pt}</td></tr>`).join('')}${r.deduction?`<tr><td colspan="3">Desconto por punição</td><td>−${r.deduction}</td></tr>`:''}</table></details>`).join('')
+   +'<p class="muted">Toque em um time para ver queda por queda. Desempate: pontos, booyahs, abates. Desclassificados ficam com 0 pontos neste x-treino.</p>';
 }
 const nk=x=>String(x).trim().replace(/\s+/g,' ').toLowerCase();
 const pkey=x=>x.u?'u:'+x.u:'n:'+nk(x.n);
@@ -828,8 +850,8 @@ function teamsHtml(){
   if(!teams.length)return '<p class="muted">Nenhum time inscrito ainda.</p>';
   const by={};teams.forEach(t=>by[t.slot]=t);
   let h='<h2>Slots</h2>';
-  for(let n=1;n<=12;n++){const t=by[n];h+=`<div class="card tm"><span class="ps">${n}</span><span class="nm">${t?esc(t.name):'<span class="muted">Vago</span>'}</span></div>`}
-  const r=res();if(r.length)h+='<h2>Reservas</h2>'+r.map(t=>`<div class="card tm"><span class="ps">${t.slot}</span><span class="nm">${esc(t.name)}</span></div>`).join('');
+  for(let n=1;n<=12;n++){const t=by[n];h+=`<div class="card tm"><span class="ps">${n}</span><span class="nm">${t?esc(t.name)+suspensionBadge(t.id):'<span class="muted">Vago</span>'}</span></div>`}
+  const r=res();if(r.length)h+='<h2>Reservas</h2>'+r.map(t=>`<div class="card tm"><span class="ps">${t.slot}</span><span class="nm">${esc(t.name)}${suspensionBadge(t.id)}</span></div>`).join('');
   return h;
 }
 function formHtml(){
@@ -838,6 +860,7 @@ function formHtml(){
   if(pos>=0&&pos<12)h+=`<p class="ok">Seu time <b>${esc(teams[pos].name)}</b> está inscrito: vaga confirmada (${pos+1}º).</p>`;
   if(pos>=12)h+=`<p class="warn">As vagas acabaram e o time <b>${esc(teams[pos].name)}</b> ficou de fora desta vez.</p>`;
   if(ev.status!=='open')return h+'<p class="muted">As inscrições estão encerradas.</p>';
+  const suspended=activeSuspension(slug(f.n));if(suspended)return h+'<p class="warn">Este time está Suspenso até '+new Date(discTime(suspended.until)).toLocaleString('pt-BR')+'. Não pode se inscrever durante a suspensão.</p>';
   if(teams.length>=12)return h+'<p class="muted">As 12 vagas já foram preenchidas.</p>';
   const inp=(k,l,ph)=>`<label class="f"><span>${l}</span><input maxlength="30" placeholder="${ph||''}" value="${esc(f[k])}" oninput="sf('${k}',this.value)"></label>`;
   return h+inp('n','Nome do time')
@@ -973,16 +996,38 @@ function adminTeamsHtml(){
   }).join('');
   return h;
 }
+function disciplineAdmin(){
+  if(!disciplineReady)return '<h2>Punições e suspensões</h2><p class="muted">Carregando registros...</p>';
+  if(!adminTeamData.length&&!adminTeamsBusy)loadAdminTeams();
+  const teamsMap=new Map();
+  [...adminTeamData,...teams].forEach(t=>{const key=slug(t.name||'');if(key&&!teamsMap.has(key))teamsMap.set(key,{id:key,name:t.name||key})});
+  const opts=[...teamsMap.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(t=>`<option value="${esc(t.id)}"${dform.team===t.id?' selected':''}>${esc(t.name)}</option>`).join('');
+  const typ=dform.type;
+  let h='<h2>Punições e suspensões</h2><p class="muted">Registre uma punição com motivo. Desconto de pontos e desclassificação são aplicados automaticamente ao ranking do x-treino selecionado.</p>';
+  h+='<div class="card disc-card"><h2 style="margin-top:0">Aplicar punição</h2><label class="f"><span>Time</span><select onchange="sd('+'\'team\''+',this.value)"><option value="">Escolha o time</option>'+opts+'</select></label>';
+  h+=`<label class="f"><span>Tipo de punição</span><select onchange="sd('type',this.value)"><option value="warning"${typ==='warning'?' selected':''}>Advertência</option><option value="points"${typ==='points'?' selected':''}>Desconto de pontos no ranking</option><option value="disqualified"${typ==='disqualified'?' selected':''}>Desclassificação do x-treino</option></select></label>`;
+  if(typ==='points')h+='<label class="f"><span>Quantos pontos descontar</span><input type="number" min="1" max="1000" value="'+esc(dform.points)+'" oninput="sd('+'\'points\''+',this.value)"></label><p class="muted">O desconto será subtraído automaticamente do total deste x-treino e aparecerá no ranking.</p>';
+  if(typ!=='warning')h+='<p class="muted">X-treino selecionado: <b>'+esc(ev?ev.name:'Nenhum')+'</b></p>';
+  h+='<label class="f"><span>Motivo</span><textarea style="height:90px" maxlength="500" oninput="sd('+'\'reason\''+',this.value)">'+esc(dform.reason)+'</textarea></label><button class="b p" onclick="savePunishment()">Registrar punição</button></div>';
+  h+='<div class="card disc-card"><h2 style="margin-top:0">Suspender time</h2><label class="f"><span>Time</span><select onchange="sd('+'\'team\''+',this.value)"><option value="">Escolha o time</option>'+opts+'</select></label><label class="f"><span>Duração da suspensão (dias)</span><input type="number" min="1" max="365" value="'+esc(dform.days)+'" oninput="sd('+'\'days\''+',this.value)"></label><label class="f"><span>Motivo</span><textarea style="height:90px" maxlength="500" oninput="sd('+'\'reason\''+',this.value)">'+esc(dform.reason)+'</textarea></label><button class="b p" onclick="suspendTeam()">Suspender time</button></div>';
+  const active=(discipline.suspensions||[]).filter(x=>!x.removedAt&&discTime(x.until)>Date.now()).sort((a,b)=>discTime(a.until)-discTime(b.until));
+  h+='<h2>Times suspensos</h2>'+(active.length?active.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)} <span class="status-suspended">SUSPENSO</span></b><p class="muted">Até ${new Date(discTime(x.until)).toLocaleString('pt-BR')} · ${Math.max(0,Math.ceil((discTime(x.until)-Date.now())/864e5))} dia(s) restante(s)</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p><button class="b" onclick="removeSuspension('${esc(x.id)}')">Remover suspensão</button></div>`).join(''):'<p class="muted">Nenhum time suspenso no momento.</p>');
+  const suspHist=(discipline.suspensions||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  h+='<h2>Histórico de suspensões</h2>'+(suspHist.length?suspHist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')} · ${x.days||'?'} dia(s) · ${x.removedAt?'Removida antes do prazo':discTime(x.until)<=Date.now()?'Prazo encerrado':'Ativa'}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p></div>`).join(''):'<p class="muted">Nenhuma suspensão registrada.</p>');
+  const hist=(discipline.punishments||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  h+='<h2>Histórico de punições</h2>'+(hist.length?hist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)} · ${x.type==='warning'?'Advertência':x.type==='points'?'Desconto de '+x.points+' pontos':'Desclassificação'}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')}${x.eventName?' · '+esc(x.eventName):''}${x.cancelledAt?' · Cancelada':''}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p></div>`).join(''):'<p class="muted">Nenhuma punição registrada.</p>');
+  return h;
+}
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d'].includes(at)?evTabs(true):'');
+  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
     h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
-  }else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
+  }else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
     h+=teams.length?teams.map((t,i)=>{const c=contacts[t.id]||{},w=String(c.whatsapp||''),link=w?'https://wa.me/'+(w.length<=11?'55'+w:w):'';
@@ -1115,6 +1160,7 @@ Object.assign(window,{
   async enrollTeam(){
     const pl=mem.filter(m=>m.role==='p'),sb=mem.filter(m=>m.role==='s'),id=slug(team.name);
     if(pl.length!==4){note('Escolha exatamente 4 titulares em Meu time.','warn');return render()}
+    const sus=activeSuspension(id);if(sus){note('Seu time está suspenso até '+new Date(discTime(sus.until)).toLocaleString('pt-BR')+'. Motivo: '+(sus.reason||'—'),'warn');return render()}
     if(regState()!=='open'){note(regMsg(),'warn');return render()}
     {const dk=dayKey(evDate(ev));
      for(const e of evList){if(e.id===ev.id||dayKey(evDate(e))!==dk)continue;
@@ -1138,7 +1184,8 @@ Object.assign(window,{
   async adminWriteTeam(teamUid){
     if(!isAdm()||!ev)return;
     const t=adminTeamData.find(x=>x.id===teamUid);if(!t)return;
-    const id=slug(t.name||'')||t.id,existing=teams.find(x=>x.id===id);
+    const id=slug(t.name||'')||t.id,existing=teams.find(x=>x.id===id),sus=activeSuspension(id);
+    if(sus){note(t.name+' está suspenso até '+new Date(discTime(sus.until)).toLocaleString('pt-BR')+'. Remova a suspensão para inscrever.','warn');return render()}
     const players=(t.members||[]).filter(m=>m.uid&&m.nick).map(m=>({uid:m.uid,nick:String(m.nick).trim(),ffId:String(m.ffId||''),role:m.role||''}));
     if(!players.length){note('Este time ainda não tem jogadores cadastrados.','warn');return render()}
     let slot=existing?existing.slot:0;
@@ -1200,6 +1247,7 @@ Object.assign(window,{
   async enroll(){
     if(teams.length>=12){note('As 12 vagas já foram preenchidas.','warn');return render()}
     const name=f.n.trim(),wa=f.w.replace(/\D/g,''),id=slug(name);
+    const sus=activeSuspension(id);if(sus){note('Este time está suspenso até '+new Date(discTime(sus.until)).toLocaleString('pt-BR')+'. Motivo: '+(sus.reason||'—'),'warn');return render()}
     const p=[f.p1,f.p2,f.p3,f.p4].map(x=>x.trim()),sb=[f.s1,f.s2].map(x=>x.trim());
     if(name.length<2||wa.length<10||id.length<2||p.some(x=>x.length<2)){note('Preencha o nome do time, o WhatsApp com DDD e o nome dos 4 jogadores.','warn');return render()}
     busy=true;note('','ok');render();
@@ -1268,6 +1316,32 @@ Object.assign(window,{
     const rs=JSON.parse(JSON.stringify(ev.rounds||[]));if(!rs.length)rs.push({});
     rs[cur]=rs[cur]||{};const c=rs[cur][id]||{p:'',k:0};c[key]=val;rs[cur][id]=c;
     guard(()=>updateDoc(doc(db,'events',ev.id),{rounds:rs}));
+  },
+  sd(k,v){dform[k]=v},
+  async savePunishment(){
+    const teamId=dform.team,type=dform.type,reason=String(dform.reason||'').trim(),teamName=(adminTeamData.find(t=>slug(t.name||'')===teamId)||teams.find(t=>t.id===teamId)||{}).name||teamId;
+    if(!teamId){note('Escolha um time.','warn');return render()}
+    if(reason.length<3){note('Informe o motivo da punição.','warn');return render()}
+    if((type==='points'||type==='disqualified')&&!ev){note('Selecione um x-treino antes de aplicar essa punição.','warn');return render()}
+    const points=type==='points'?parseInt(dform.points,10):0;if(type==='points'&&(!Number.isFinite(points)||points<1||points>1000)){note('Informe um desconto entre 1 e 1000 pontos.','warn');return render()}
+    const record={id:'pun_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),teamId,teamName,type,points,reason,eventId:(type==='points'||type==='disqualified')?ev.id:'',eventName:(type==='points'||type==='disqualified')?ev.name:'',createdAt:Date.now()};
+    try{await setDoc(doc(db,'config','discipline'),{punishments:[...(discipline.punishments||[]),record],suspensions:discipline.suspensions||[],updatedAt:serverTimestamp()},{merge:true});dform.reason='';note('Punição registrada e aplicada.','ok')}
+    catch(e){console.error(e);note('Não foi possível salvar. Confira as permissões do Firestore.','warn')}render();
+  },
+  async suspendTeam(){
+    const teamId=dform.team,reason=String(dform.reason||'').trim(),days=parseInt(dform.days,10),teamName=(adminTeamData.find(t=>slug(t.name||'')===teamId)||teams.find(t=>t.id===teamId)||{}).name||teamId;
+    if(!teamId){note('Escolha um time.','warn');return render()}
+    if(reason.length<3){note('Informe o motivo da suspensão.','warn');return render()}
+    if(!Number.isFinite(days)||days<1||days>365){note('A suspensão deve ser de 1 a 365 dias.','warn');return render()}
+    const record={id:'sus_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),teamId,teamName,days,reason,createdAt:Date.now(),until:Date.now()+days*864e5};
+    try{await setDoc(doc(db,'config','discipline'),{punishments:discipline.punishments||[],suspensions:[...(discipline.suspensions||[]),record],updatedAt:serverTimestamp()},{merge:true});dform.reason='';note(teamName+' suspenso por '+days+' dia(s).','ok')}
+    catch(e){console.error(e);note('Não foi possível salvar a suspensão. Confira as permissões do Firestore.','warn')}render();
+  },
+  async removeSuspension(id){
+    if(!confirm('Remover a suspensão deste time e liberar antes do prazo?'))return;
+    const susp=(discipline.suspensions||[]).map(x=>x.id===id?{...x,removedAt:Date.now(),removedBy:user.uid}:x);
+    try{await setDoc(doc(db,'config','discipline'),{punishments:discipline.punishments||[],suspensions:susp,updatedAt:serverTimestamp()},{merge:true});note('Suspensão removida.','ok')}
+    catch(e){console.error(e);note('Não foi possível remover a suspensão.','warn')}render();
   },
   copyTx(){
     const ta=$('tx'),b=$('cp');ta.focus();ta.select();
