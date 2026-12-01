@@ -1015,7 +1015,7 @@ function disciplineAdmin(){
   const suspHist=(discipline.suspensions||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   h+='<h2>Histórico de suspensões</h2>'+(suspHist.length?suspHist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')} · ${x.days||'?'} dia(s) · ${x.removedAt?'Removida antes do prazo':discTime(x.until)<=Date.now()?'Prazo encerrado':'Ativa'}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p></div>`).join(''):'<p class="muted">Nenhuma suspensão registrada.</p>');
   const hist=(discipline.punishments||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  h+='<h2>Histórico de punições</h2>'+(hist.length?hist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)} · ${x.type==='warning'?'Advertência':x.type==='points'?'Desconto de '+x.points+' pontos':'Desclassificação'}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')}${x.eventName?' · '+esc(x.eventName):''}${x.cancelledAt?' · Cancelada':''}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p></div>`).join(''):'<p class="muted">Nenhuma punição registrada.</p>');
+  h+='<h2>Histórico de punições</h2>'+(hist.length?hist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)} · ${x.type==='warning'?'Advertência':x.type==='points'?'Desconto de '+x.points+' pontos':'Desclassificação'}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')}${x.eventName?' · '+esc(x.eventName):''}${x.cancelledAt?' · Cancelada':''}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p>${!x.cancelledAt?`<button class="b" onclick="removePunishment('${esc(x.id)}')">Remover punição</button>`:'<p class="muted">Punição removida do ranking</p>'}</div>`).join(''):'<p class="muted">Nenhuma punição registrada.</p>');
   return h;
 }
 function adminView(){
@@ -1336,6 +1336,12 @@ Object.assign(window,{
     const record={id:'sus_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),teamId,teamName,days,reason,createdAt:Date.now(),until:Date.now()+days*864e5};
     try{await setDoc(doc(db,'config','discipline'),{punishments:discipline.punishments||[],suspensions:[...(discipline.suspensions||[]),record],updatedAt:serverTimestamp()},{merge:true});dform.reason='';note(teamName+' suspenso por '+days+' dia(s).','ok')}
     catch(e){console.error(e);note('Não foi possível salvar a suspensão. Confira as permissões do Firestore.','warn')}render();
+  },
+  async removePunishment(id){
+    if(!confirm('Remover esta punição? Ela deixará de afetar o ranking, mas continuará no histórico.'))return;
+    const punishments=(discipline.punishments||[]).map(x=>x.id===id?{...x,cancelledAt:Date.now(),cancelledBy:user.uid}:x);
+    try{await setDoc(doc(db,'config','discipline'),{punishments,suspensions:discipline.suspensions||[],updatedAt:serverTimestamp()},{merge:true});note('Punição removida do ranking.','ok')}
+    catch(e){console.error(e);note('Não foi possível remover a punição. Confira as permissões do Firestore.','warn')}render();
   },
   async removeSuspension(id){
     if(!confirm('Remover a suspensão deste time e liberar antes do prazo?'))return;
