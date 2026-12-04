@@ -159,12 +159,15 @@ details.sx .sxb{padding:0 20px 16px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,serverTimestamp,addDoc,updateDoc,setDoc,where,Timestamp,deleteDoc,getDoc,getDocs,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail,getIdTokenResult} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const firebaseConfig={apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"};
 const MASTER_UID="V85KIVXHKkQmF2JciXGyXyf0M5t1";
 const ADMINS=[]; // E-mails extras de organizadores, se desejar.
-const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),functions=getFunctions(app,"us-central1");
+const createOrganizerCall=httpsCallable(functions,"ownerCreateOrganizer");
+let organizerRoleCache="";
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1053,8 +1056,8 @@ function ownerAdminView(){
   ];
   return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">PAINEL PRINCIPAL</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Todas as ferramentas do SPIDER XTREINOS ficam disponíveis pelas abas abaixo. O acesso da conta atual não é exibido nesta tela.</p></div>
   <section class="owner-card"><h3>Ferramentas do organizador</h3><p>As funções que já existiam continuam disponíveis: evento, times, escrever times, quedas, abates, sala, calls, punições, regras, redes, estatísticas, SPIDER HUB e texto.</p><div class="owner-grid" style="margin-top:12px">${ownerTabs.filter(x=>x[0]!=='owner').map(x=>`<button class="b" onclick="ga('${x[0]}')">${esc(x[1])}</button>`).join('')}</div></section>
-  <section class="owner-card"><h3>🛡️ Criar ORGANIZADOR BÁSICO</h3><p>Crie um acesso de organizador com permissões limitadas. O OWNER poderá definir quais áreas esse organizador consegue administrar.</p><label class="f"><span>Nome do organizador básico</span><input id="newBasicName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newBasicUser" maxlength="30" placeholder="Ex.: organizador01"><span style="margin-top:8px">E-mail da conta</span><input id="newBasicEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Permissões iniciais</span><select id="newBasicPermissions"><option value="limited">Básicas — somente áreas liberadas</option><option value="events">Eventos e inscrições</option><option value="teams">Times e jogadores</option><option value="results">Quedas, abates e ranking</option></select></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar organizador básico — aguardando backend seguro</button><p class="muted" style="margin-top:9px">O OWNER será o único que poderá cadastrar esse acesso. A criação real (usuário, senha inicial e permissões) será feita por uma função segura no servidor; não é seguro criar contas diretamente pelo HTML público.</p></section>
-  <section class="owner-card"><h3>👑 Criar ORGANIZADOR PRINCIPAL</h3><p>Crie um acesso principal para outro organizador de confiança. Esse nível terá acesso ampliado, conforme as permissões definidas pelo OWNER.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newOwnerUser" maxlength="30" placeholder="Ex.: principal01"><span style="margin-top:8px">E-mail da conta</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar organizador principal — aguardando backend seguro</button><p class="muted" style="margin-top:9px">Somente o OWNER atual poderá criar outro Organizador Principal. A conta e o nível principal serão liberados por uma função segura no servidor, nunca por uma alteração feita no navegador.</p></section>
+  <section class="owner-card"><h3>🛡️ Criar ORGANIZADOR BÁSICO</h3><p>Crie uma conta de organizador com permissões iniciais selecionadas pelo OWNER.</p><label class="f"><span>Nome do organizador básico</span><input id="newBasicName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newBasicUser" maxlength="30" placeholder="Ex.: organizador01"></label><label class="f"><span>E-mail da conta</span><input id="newBasicEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newBasicPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Permissões iniciais</span><select id="newBasicPermissions"><option value="limited">Básicas — somente áreas liberadas</option><option value="events">Eventos e inscrições</option><option value="teams">Times e jogadores</option><option value="results">Quedas, abates e ranking</option></select></label><button class="b p" type="button" onclick="ownerCreateOrganizer('basic')">Criar organizador básico</button><p class="muted" style="margin-top:9px">A conta será criada no Firebase Authentication pela função segura do servidor. Entregue a senha inicial ao organizador por um canal privado.</p></section>
+  <section class="owner-card"><h3>👑 Criar ORGANIZADOR PRINCIPAL</h3><p>Crie uma conta principal para outro organizador de confiança. O acesso é concedido exclusivamente pelo OWNER.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newOwnerUser" maxlength="30" placeholder="Ex.: principal01"></label><label class="f"><span>E-mail da conta</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newOwnerPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" onclick="ownerCreateOrganizer('principal')">Criar organizador principal</button><p class="muted" style="margin-top:9px">Somente o OWNER atual pode criar este nível. A senha não será salva no Firestore.</p></section>
   <section class="owner-card"><h3>📨 Solicitações de acesso ao OWNER</h3><p>Quando um organizador abrir a aba OWNER sem ter esse nível de acesso, deverá aparecer a opção de solicitar entrada. As solicitações serão exibidas aqui para aprovação ou recusa do OWNER.</p><button class="b" type="button" disabled>Ver solicitações — aguardando backend seguro</button></section>
   <section class="owner-card"><h3>🛡️ Gerenciar organizadores</h3><p>Depois que o backend seguro estiver configurado, será possível consultar os organizadores básicos e principais, alterar permissões, suspender, reativar ou remover acessos.</p><button class="b" type="button" disabled>Gerenciar organizadores — aguardando backend seguro</button></section>
   <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
@@ -1137,6 +1140,24 @@ async function guard(fn,okMsg){
   render();
 }
 Object.assign(window,{
+  async ownerCreateOrganizer(kind){
+    if(!user||user.uid!==MASTER_UID){note('Somente o OWNER pode criar organizadores.','warn');return render()}
+    const basic=kind==='basic';
+    const name=$(basic?'newBasicName':'newOwnerName')?.value.trim()||'';
+    const username=$(basic?'newBasicUser':'newOwnerUser')?.value.trim()||'';
+    const email=$(basic?'newBasicEmail':'newOwnerEmail')?.value.trim().toLowerCase()||'';
+    const password=$(basic?'newBasicPassword':'newOwnerPassword')?.value||'';
+    const permissions=basic?($('newBasicPermissions')?.value||'limited'): 'all';
+    const reason=basic?'':($('newOwnerReason')?.value.trim()||'');
+    if(name.length<2||username.length<3||!email.includes('@')||password.length<10){note('Preencha nome, usuário, e-mail e senha inicial (mínimo 10 caracteres).','warn');return}
+    if(!/^[a-zA-Z0-9._-]+$/.test(username)){note('O usuário só pode conter letras, números, ponto, hífen e underline.','warn');return}
+    const btn=document.activeElement; if(btn&&btn.tagName==='BUTTON'){btn.disabled=true;btn.textContent='Criando conta...'}
+    try{
+      const result=await createOrganizerCall({kind,name,username,email,password,permissions,reason});
+      if(result.data?.ok){note('Conta criada! UID: '+result.data.uid,'ok');render()}
+      else throw new Error('A função não confirmou a criação.');
+    }catch(e){console.error(e);const msgMap={'functions/unauthenticated':'Sua sessão expirou. Entre novamente.','functions/permission-denied':'Apenas o OWNER autorizado pode criar organizadores.','functions/already-exists':'Este e-mail ou usuário já está cadastrado.','functions/failed-precondition':'Backend ainda não publicado ou configuração incompleta.'};note(msgMap[e.code]||('Falha ao criar: '+(e.message||'verifique a função Firebase')),'warn');if(btn){btn.disabled=false;btn.textContent=basic?'Criar organizador básico':'Criar organizador principal'}}
+  },
   render,
   hubGo(v){hubTab=v;location.hash='#hub';render()},hubSet(k,v){hubForm[k]=v},hubPublish,hubEnableAlerts,hubVibrate,
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
@@ -1354,7 +1375,7 @@ Object.assign(window,{
         email=String(alias.data().email).trim();
       }
       await signInWithEmailAndPassword(auth,email,lg.p);
-      user=auth.currentUser;lg.p='';adminReauthRequired=false;msg=null;
+      user=auth.currentUser;const tokenInfo=await getIdTokenResult(user,true);organizerRoleCache=String(tokenInfo.claims.organizerRole||'');lg.p='';adminReauthRequired=false;msg=null;
       if(!isAdm()){note('Login realizado, mas esta conta ainda não tem acesso de organizador.','warn')}
     }catch(e){console.error(e);note(e.message==='username-not-found'?'Usuário não cadastrado pelo OWNER. Tente com o e-mail ou solicite o cadastro.':'Usuário/e-mail ou senha incorretos.','warn')}
     render();
