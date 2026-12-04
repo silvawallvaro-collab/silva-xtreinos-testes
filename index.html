@@ -127,6 +127,10 @@ details.sx .sxb{padding:0 20px 16px}
 .disc-card{padding:12px;margin:10px 0}
 .disc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .disc-grid>*{min-width:0}.sx-tb td,.sx-tb th{padding:8px 4px;text-align:center;font-size:14px;border-top:1px solid var(--ln)}.sx-tb td:nth-child(2),.sx-tb th:nth-child(2){text-align:left}
+
+/* ---------- SPIDER HUB: notificações, ID, awards, champions, ao vivo, duelos e medalhas ---------- */
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.hub-tile{display:block;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx);font:600 16px Barlow,sans-serif;text-decoration:none}.hub-tile b{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--ac);margin-bottom:3px}.hub-tile small{display:block;color:var(--mu);font-size:13px}.hub-card{padding:14px;margin:10px 0}.hub-line{padding:10px 0;border-top:1px solid var(--ln)}.hub-id{border:1px solid var(--ac);border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(239,35,60,.18),rgba(12,7,11,.94))}.hub-id strong{font:700 26px "Barlow Condensed",sans-serif}.hub-tag{display:inline-block;border:1px solid var(--ac);border-radius:999px;padding:3px 9px;color:#ffd6dc;font-size:12px}.hub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -139,7 +143,7 @@ details.sx .sxb{padding:0 20px 16px}
 </div>
 <header class="bar"><button onclick="menu(1)" aria-label="Abrir menu"><i></i><i></i><i></i></button><b>SPIDER XTREINOS</b><a href="#entrar" id="lgin" class="lg">Entrar</a></header>
 <div id="dim" onclick="menu(0)"></div>
-<div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#estatisticas" onclick="menu(0)">Estatísticas ›</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">Área do organizador</a></div>
+<div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#estatisticas" onclick="menu(0)">Estatísticas ›</a><a href="#hub" onclick="menu(0)">SPIDER HUB ›</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">Área do organizador</a></div>
 <main id="app"><p class="muted">Carregando...</p></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -175,6 +179,8 @@ let sim=null,cr=false,tq='',tReady=false,tBusy=false,meReady=false;
 let me=null,team=null,mem=[],rq=[],allT=[],myst={},un=[],memOn=false,lineMsg=null,lineBusy=false,lineTimer=0,memInit=false,lf={e:'',p:'',tn:''},pf={n:'',f:''};
 let adminTeamData=[],adminTq='',adminTeamsBusy=false;
 let discipline={punishments:[],suspensions:[]},disciplineReady=false;
+let hubData={notices:[],awards:[],live:[],championship:{name:'SPIDER Champions',status:'Em breve',description:''}},hubReady=false,hubTab='home',hubForm={title:'',body:'',name:'',winner:'',category:'MVP',champName:'SPIDER Champions',champStatus:'Em breve',champDesc:''},hubLocalSeen=[];
+
 let dform={team:'',type:'warning',points:'5',days:'7',reason:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
@@ -231,6 +237,7 @@ const curRegras=()=>regras!==null?regras:DEFAULT_REGRAS;   /* o texto padrão s�
 onSnapshot(doc(db,'config','redes'),s=>{const a=s.exists()?s.data().links:null;redes=Array.isArray(a)?a:null;render()},()=>{});
 onSnapshot(doc(db,'config','regras'),s=>{const a=s.exists()?s.data().sections:null;regras=Array.isArray(a)?a:null;render()},()=>{});
 onSnapshot(doc(db,'config','discipline'),s=>{const d=s.exists()?s.data():{};discipline={punishments:Array.isArray(d.punishments)?d.punishments:[],suspensions:Array.isArray(d.suspensions)?d.suspensions:[]};disciplineReady=true;render()},()=>{disciplineReady=false});
+onSnapshot(doc(db,'config','spiderHub'),s=>{const d=s.exists()?s.data():{};hubData={notices:Array.isArray(d.notices)?d.notices:[],awards:Array.isArray(d.awards)?d.awards:[],live:Array.isArray(d.live)?d.live:[],championship:d.championship||{name:'SPIDER Champions',status:'Em breve',description:''}};hubReady=true;render()},()=>{hubReady=false;render()});
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const p2=n=>String(n).padStart(2,'0');
 const fmtWhen=d=>DIAS[d.getDay()]+' · '+d.getHours()+'h'+(d.getMinutes()?p2(d.getMinutes()):'')+' · '+p2(d.getDate())+'/'+p2(d.getMonth()+1);
@@ -961,11 +968,11 @@ function statsPublicView(){
 }
 const statsBtn=()=>'<a class="card rede" href="#estatisticas" style="margin:12px 0"><span class="nm">Estatísticas<span class="sub">Rankings, recordes, times e jogadores</span></span><span class="go">›</span></a>';
 function pubView(){
-  if(!ev)return '<h1>SPIDER XTREINOS</h1><p class="muted">Nenhum x-treino marcado no momento.</p>'+statsBtn();
+  if(!ev)return '<h1>SPIDER XTREINOS</h1><p class="muted">Nenhum x-treino marcado no momento.</p>'+statsBtn()+'<a class="card rede" href="#hub"><span class="nm">SPIDER HUB<span class="sub">Notificações, SPIDER ID, Awards e mais</span></span><span class="go">›</span></a>';
   const rs=regState(),open=rs==='open',n=conf().length;
   return `${evTabs()}<h1>${esc(ev.name)}</h1><p class="muted">${esc(ev.when||'')}</p>
 <div class="row"><span class="chip ${open?'on':''}">${rs==='wait'?'Inscrições em breve':open?'Inscrições abertas':'Inscrições encerradas'}</span><span class="chip">${n>=12?'Vagas esgotadas':n+'/12 vagas'}</span>${res().length?`<span class="chip">${res().length} reserva${res().length>1?'s':''}</span>`:''}</div>${cdOpenHtml()}${open&&tsMs(ev.closesAt)!==null?'<p class="muted" style="margin:0 0 8px">Inscrições fecham: '+esc(fmtWhen(new Date(tsMs(ev.closesAt))))+'.</p>':''}${countdownHtml()}${roomCard()}`
-  +statsBtn()+nav([['i','Inscrição'],['t','Times'],['r','Ranking'],['k','Abates'],['d','Calls'],['g','Regras']],tab,'gt')
+  +statsBtn()+'<a class="card rede" href="#hub"><span class="nm">SPIDER HUB<span class="sub">Notificações, SPIDER ID, Awards, Champions e mais</span></span><span class="go">›</span></a>'+nav([['i','Inscrição'],['t','Times'],['r','Ranking'],['k','Abates'],['d','Calls'],['g','Regras']],tab,'gt')
   +(tab==='i'?inscHtml():tab==='t'?teamsHtml():tab==='r'?rankHtml():tab==='k'?fragsHtml():tab==='d'?sorteioHtml():regrasHtml());
 }
 
@@ -1021,13 +1028,13 @@ function disciplineAdmin(){
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
+  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']],at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
     h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
-  }else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
+  }else if(at==='h'){h+=hubAdminView()}else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
     h+=teams.length?teams.map((t,i)=>{const c=contacts[t.id]||{},w=String(c.whatsapp||''),link=w?'https://wa.me/'+(w.length<=11?'55'+w:w):'';
@@ -1048,6 +1055,43 @@ function adminView(){
   return h+'<div class="row" style="margin-top:20px"><button class="b" onclick="logout()">Sair</button></div>';
 }
 
+/* ---------- SPIDER HUB ---------- */
+const hubFmt=v=>{try{return new Date(v).toLocaleString('pt-BR')}catch(e){return '—'}};
+function hubHome(){
+ const unread=(hubData.notices||[]).length;
+ return `<h1>SPIDER HUB</h1><p class="muted">As novidades e ferramentas especiais do SPIDER XTREINOS.</p><div class="hub-grid">
+ <a class="hub-tile" href="#hub" onclick="hubGo('notifs')"><b>🔔 Notificações</b><small>${unread} aviso(s) publicados · alertas no site</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('id')"><b>🪪 SPIDER ID</b><small>Sua identidade digital de jogador</small></a>
+ <a class="hub-tile" href="#estatisticas"><b>📊 Estatísticas</b><small>Rankings, recordes e desempenho</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('awards')"><b>🏆 SPIDER Awards</b><small>Destaques e premiados do mês</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('champions')"><b>⚔️ SPIDER Champions</b><small>Campeonato especial</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('live')"><b>📡 Central ao Vivo</b><small>Atualizações e comunicados</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('duel')"><b>🆚 Duelo de Times</b><small>Compare os números de dois times</small></a>
+ <a class="hub-tile" href="#hub" onclick="hubGo('medals')"><b>🥇 Medalhas</b><small>Conquistas dos jogadores e times</small></a></div>
+ <p class="muted">Para notificações vibrarem, abra esta página no celular e permita notificações. A vibração depende do navegador e do aparelho.</p>`;
+}
+function hubBack(){return '<button class="b" onclick="hubGo(\'home\')">← SPIDER HUB</button>'}
+function hubNotifs(){
+ const L=(hubData.notices||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ return `${hubBack()}<h1>🔔 Notificações</h1><p class="muted">Avisos publicados pelo organizador.</p><div class="hub-actions"><button class="b p" onclick="hubEnableAlerts()">Ativar notificações</button><button class="b" onclick="hubVibrate()">Testar vibração</button></div>${L.length?L.map(x=>`<div class="card hub-card"><b>${esc(x.title||'Aviso SPIDER')}</b><p class="rtxt">${esc(x.body||'')}</p><span class="muted">${hubFmt(x.createdAt)}</span></div>`).join(''):'<p class="muted">Nenhuma notificação publicada ainda.</p>'}`;
+}
+function hubId(){
+ if(!user)return `${hubBack()}<h1>🪪 SPIDER ID</h1><p class="muted">Entre na sua conta para visualizar sua identidade digital.</p><a class="b p" href="#entrar">Entrar</a>`;
+ const name=me&&me.nick||user.email||'Jogador SPIDER',tm=team&&team.name||'Sem time vinculado',st=me?statsFor({uid:user.uid,nick:nk(me.nick)}):null;
+ return `${hubBack()}<h1>🪪 SPIDER ID</h1><div class="hub-id"><span class="hub-tag">JOGADOR SPIDER</span><p class="muted">IDENTIDADE DIGITAL</p><strong>${esc(name)}</strong><p>${esc(tm)}</p><p class="muted">ID interno: ${esc(user.uid.slice(0,8).toUpperCase())}</p><div class="hub-grid"><div><b>${st?st.x:0}</b><small>x-treinos</small></div><div><b>${st?st.k:0}</b><small>abates</small></div></div></div><p class="muted">Seu e-mail e seu ID do Free Fire não são exibidos publicamente neste cartão.</p><a class="b" href="#perfil">Editar perfil</a>`;
+}
+function hubAwards(){const L=(hubData.awards||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));return `${hubBack()}<h1>🏆 SPIDER Awards</h1><p class="muted">Premiações mensais escolhidas pelo organizador.</p>${L.length?L.map(x=>`<div class="card hub-card"><span class="hub-tag">${esc(x.category||'Destaque')}</span><h2>${esc(x.winner||'A definir')}</h2><p class="muted">${esc(x.name||'Premiação')}</p>${x.body?`<p class="rtxt">${esc(x.body)}</p>`:''}<span class="muted">${hubFmt(x.createdAt)}</span></div>`).join(''):'<p class="muted">Os primeiros premiados serão anunciados aqui.</p>'}`}
+function hubChampions(){const c=hubData.championship||{};return `${hubBack()}<h1>⚔️ SPIDER Champions</h1><div class="card hub-card"><span class="hub-tag">${esc(c.status||'Em breve')}</span><h2>${esc(c.name||'SPIDER Champions')}</h2><p class="rtxt">${esc(c.description||'O organizador publicará aqui as informações do campeonato especial.')}</p></div><p class="muted">Formato, classificados e resultados serão divulgados nesta central pelo organizador.</p>`}
+function hubLive(){const L=(hubData.live||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));return `${hubBack()}<h1>📡 Central ao Vivo</h1><p class="muted">Atualizações oficiais dos x-treinos.</p>${L.length?L.map(x=>`<div class="card hub-card"><span class="hub-tag">AO VIVO / ATUALIZAÇÃO</span><h2>${esc(x.title||'Atualização')}</h2><p class="rtxt">${esc(x.body||'')}</p><span class="muted">${hubFmt(x.createdAt)}</span></div>`).join(''):'<p class="muted">Nenhuma atualização ao vivo no momento.</p>'}`}
+function hubDuel(){const L=(statsPublic&&statsPublic.times&&statsPublic.times.list)||[],a=hubForm.duelA||'',b=hubForm.duelB||'',A=L.find(x=>x.key===a),B=L.find(x=>x.key===b),row=(label,k)=>`<div class="rrow"><span>${label}</span><b>${k||0}</b></div>`;return `${hubBack()}<h1>🆚 Duelo de Times</h1><p class="muted">Compare os dados publicados nas estatísticas da temporada.</p><label class="f"><span>Time A</span><select onchange="hubSet('duelA',this.value)"><option value="">Escolha o time</option>${L.map(x=>`<option value="${esc(x.key)}"${a===x.key?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label class="f"><span>Time B</span><select onchange="hubSet('duelB',this.value)"><option value="">Escolha o time</option>${L.map(x=>`<option value="${esc(x.key)}"${b===x.key?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${A&&B?`<div class="card hub-card"><h2>${esc(A.name)}</h2>${row('Pontos',A.pts)}${row('Abates',A.kills)}${row('Booyahs',A.booyahs)}${row('X-treinos',A.x)}</div><div class="card hub-card"><h2>${esc(B.name)}</h2>${row('Pontos',B.pts)}${row('Abates',B.kills)}${row('Booyahs',B.booyahs)}${row('X-treinos',B.x)}</div>`:'<p class="muted">Escolha dois times para comparar.</p>'}<button class="b" onclick="loadPublicStats(true)">Atualizar dados</button>`}
+function hubMedals(){const st=me?statsFor({uid:user.uid,nick:nk(me.nick)}):null;const medals=st?[['Primeiros passos',st.x>=1,'Participou de um x-treino.'],['Presença',st.x>=5,'Participou de 5 x-treinos.'],['Caçador',st.k>=50,'Alcançou 50 abates.'],['Elite',st.k>=100,'Alcançou 100 abates.'],['Lenda',st.k>=250,'Alcançou 250 abates.']]:[];return `${hubBack()}<h1>🥇 Medalhas</h1><p class="muted">Conquistas calculadas com base nas estatísticas disponíveis.</p>${user?medals.map(x=>`<div class="card hub-card"><b>${x[1]?'🥇':'🔒'} ${x[0]}</b><p class="muted">${x[2]}</p><span class="hub-tag">${x[1]?'CONQUISTADA':'BLOQUEADA'}</span></div>`).join(''):'<p class="muted">Entre na conta para ver suas medalhas.</p>'}`}
+function hubView(){if(!hubReady)return '<h1>SPIDER HUB</h1><p class="muted">Carregando as novidades...</p>';if(hubTab==='home')return hubHome();if(hubTab==='notifs')return hubNotifs();if(hubTab==='id')return hubId();if(hubTab==='awards')return hubAwards();if(hubTab==='champions')return hubChampions();if(hubTab==='live')return hubLive();if(hubTab==='duel'){if(!statsPublic&&!statsPublicBusy)loadPublicStats();return hubDuel()}if(hubTab==='medals')return hubMedals();return hubHome()}
+function hubAdminView(){return `<h2>SPIDER HUB · Organizador</h2><p class="muted">Publique avisos, premiações, atualizações e configure o campeonato.</p><div class="card hub-card"><h3>Notificação / aviso</h3><label class="f"><span>Título</span><input maxlength="70" value="${esc(hubForm.title)}" oninput="hubSet('title',this.value)"></label><label class="f"><span>Mensagem</span><textarea maxlength="500" oninput="hubSet('body',this.value)">${esc(hubForm.body)}</textarea></label><button class="b p" onclick="hubPublish('notice')">Publicar aviso</button></div><div class="card hub-card"><h3>SPIDER Awards</h3><label class="f"><span>Categoria</span><select onchange="hubSet('category',this.value)">${['MVP','Melhor suporte','Melhor rush','Melhor granadeiro','Time do mês'].map(x=>`<option${hubForm.category===x?' selected':''}>${x}</option>`).join('')}</select></label><label class="f"><span>Premiado (jogador ou time)</span><input maxlength="60" value="${esc(hubForm.winner)}" oninput="hubSet('winner',this.value)"></label><label class="f"><span>Descrição opcional</span><input maxlength="120" value="${esc(hubForm.name)}" oninput="hubSet('name',this.value)"></label><button class="b p" onclick="hubPublish('award')">Publicar prêmio</button></div><div class="card hub-card"><h3>Central ao Vivo</h3><label class="f"><span>Título</span><input maxlength="70" value="${esc(hubForm.title)}" oninput="hubSet('title',this.value)"></label><label class="f"><span>Atualização</span><textarea maxlength="500" oninput="hubSet('body',this.value)">${esc(hubForm.body)}</textarea></label><button class="b p" onclick="hubPublish('live')">Publicar atualização</button></div><div class="card hub-card"><h3>SPIDER Champions</h3><label class="f"><span>Nome do campeonato</span><input maxlength="60" value="${esc(hubForm.champName)}" oninput="hubSet('champName',this.value)"></label><label class="f"><span>Status</span><select onchange="hubSet('champStatus',this.value)">${['Em breve','Inscrições abertas','Em andamento','Finalizado'].map(x=>`<option${hubForm.champStatus===x?' selected':''}>${x}</option>`).join('')}</select></label><label class="f"><span>Informações</span><textarea maxlength="800" oninput="hubSet('champDesc',this.value)">${esc(hubForm.champDesc)}</textarea></label><button class="b p" onclick="hubPublish('championship')">Salvar campeonato</button></div>${noteHtml()}`}
+async function hubWrite(patch){await setDoc(doc(db,'config','spiderHub'),{...patch,updatedAt:serverTimestamp()},{merge:true})}
+async function hubPublish(kind){if(!isAdm())return;try{if(kind==='notice'||kind==='live'){const title=hubForm.title.trim(),body=hubForm.body.trim();if(!title||!body){note('Preencha título e mensagem.','warn');return render()}const key=kind==='notice'?'notices':'live',arr=(hubData[key]||[]).slice();arr.unshift({id:'h_'+Date.now(),title,body,createdAt:Date.now()});await hubWrite({[key]:arr.slice(0,100)});hubForm.title='';hubForm.body='';note('Publicado com sucesso.','ok')}else if(kind==='award'){if(!hubForm.winner.trim()){note('Informe quem recebeu o prêmio.','warn');return render()}const arr=(hubData.awards||[]).slice();arr.unshift({id:'a_'+Date.now(),category:hubForm.category,winner:hubForm.winner.trim(),name:hubForm.name.trim(),createdAt:Date.now()});await hubWrite({awards:arr.slice(0,100)});hubForm.winner='';hubForm.name='';note('Prêmio publicado.','ok')}else{await hubWrite({championship:{name:hubForm.champName.trim()||'SPIDER Champions',status:hubForm.champStatus,description:hubForm.champDesc.trim()}});note('SPIDER Champions atualizado.','ok')}}catch(e){console.error(e);note('Não foi possível salvar no Firebase. Verifique as regras do Firestore.','warn')}render()}
+function hubEnableAlerts(){if(!('Notification'in window)){note('Este navegador não oferece notificações.','warn');return render()}Notification.requestPermission().then(v=>{note(v==='granted'?'Notificações permitidas neste navegador.':'Permissão de notificações não concedida.',v==='granted'?'ok':'warn');render()})}
+function hubVibrate(){if(navigator.vibrate){navigator.vibrate([120,70,120]);note('Teste de vibração enviado ao aparelho.','ok')}else note('Este navegador ou aparelho não oferece vibração.', 'warn');render()}
+
 /* ---------- ações ---------- */
 async function guard(fn,okMsg){
   try{await fn();if(okMsg)note(okMsg,'ok')}
@@ -1056,6 +1100,7 @@ async function guard(fn,okMsg){
 }
 Object.assign(window,{
   render,
+  hubGo(v){hubTab=v;location.hash='#hub';render()},hubSet(k,v){hubForm[k]=v},hubPublish,hubEnableAlerts,hubVibrate,
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
@@ -1358,9 +1403,9 @@ Object.assign(window,{
 
 function banner(){return user&&meReady&&!me?'<div class="card" style="padding:14px;border-color:var(--ac);margin-bottom:12px"><b>Falta pouco!</b><p class="muted" style="margin:6px 0 10px">Complete o seu perfil (nick e ID do Free Fire) para participar dos x-treinos.</p><button class="b p" onclick="location.hash=\'#meutime\'">Completar perfil</button></div>':''}
 function render(){
-  const h=location.hash,p=h==='#admin'?'admin':h==='#redes'?'redes':h==='#entrar'?'entrar':h==='#perfil'?'perfil':h==='#times'?'times':h==='#estatisticas'?'estatisticas':h==='#meutime'?'meutime':h==='#calls'?'calls':h.startsWith('#jogador/')?'jogador':'inicio';
+  const h=location.hash,p=h==='#admin'?'admin':h==='#redes'?'redes':h==='#entrar'?'entrar':h==='#perfil'?'perfil':h==='#times'?'times':h==='#estatisticas'?'estatisticas':h==='#hub'?'hub':h==='#meutime'?'meutime':h==='#calls'?'calls':h.startsWith('#jogador/')?'jogador':'inicio';
   const sc=[...document.querySelectorAll('.mapbox')].map(e=>[e.scrollLeft,e.scrollTop]);
-  $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?statsPublicView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
+  $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?statsPublicView():p==='hub'?hubView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
   document.querySelectorAll('.mapbox').forEach((e,i)=>{if(sc[i]){e.scrollLeft=sc[i][0];e.scrollTop=sc[i][1]}});
   [['m1','inicio'],['m2','times'],['m3','meutime'],['m4','perfil'],['m5','redes'],['m6','admin']].forEach(([id,k])=>$(id).classList.toggle('on',k===p||(k==='perfil'&&p==='entrar')));
   const l=$('lgin');l.textContent=user?'Perfil':'Entrar';l.setAttribute('href',user?'#perfil':'#entrar');
