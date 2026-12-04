@@ -157,17 +157,15 @@ details.sx .sxb{padding:0 20px 16px}
 <div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#estatisticas" onclick="menu(0)">Estatísticas ›</a><a href="#hub" onclick="menu(0)">SPIDER HUB ›</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">Área do organizador</a></div>
 <main id="app"><p class="muted">Carregando...</p></main>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,serverTimestamp,addDoc,updateDoc,setDoc,where,Timestamp,deleteDoc,getDoc,getDocs,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail,getIdTokenResult} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig={apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"};
 const MASTER_UID="V85KIVXHKkQmF2JciXGyXyf0M5t1";
 const ADMINS=[]; // E-mails extras de organizadores, se desejar.
-const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),functions=getFunctions(app,"us-central1");
-const createOrganizerCall=httpsCallable(functions,"ownerCreateOrganizer");
-let organizerRoleCache="";
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+let organizerRoleCache=null,ownerOrgRows=[],ownerLogRows=[],ownerDataBusy=false;
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -197,7 +195,9 @@ let hubData={notices:[],awards:[],live:[],championship:{name:'SPIDER Champions',
 
 let dform={team:'',type:'warning',points:'5',days:'7',reason:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
-const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
+const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase())||!!(organizerRoleCache&&organizerRoleCache.status==='active'&&['basic','principal'].includes(organizerRoleCache.role)));
+const isPrincipal=()=>!!user&&(user.uid===MASTER_UID||!!(organizerRoleCache&&organizerRoleCache.status==='active'&&organizerRoleCache.role==='principal'));
+const roleAllows=tab=>{if(!user)return false;if(user.uid===MASTER_UID||isPrincipal())return true;const p=organizerRoleCache?.permissions||'limited';const map={limited:['e'],events:['e'],teams:['t','m'],results:['q','k','z']};return (map[p]||map.limited).includes(tab)};
 const inAdmin=()=>location.hash==='#admin';
 const note=(t,c)=>{msg={t,c}};
 const noteHtml=()=>msg?`<p class="${msg.c}">${esc(msg.t)}</p>`:'';
@@ -549,7 +549,7 @@ function subC(){
   const a2=onSnapshot(doc(db,'events',evId,'room','info'),r=>{roomInfo=r.exists()?r.data():null;if(roomInfo&&!rmf.i&&!rmf.p)rmf={i:roomInfo.id||'',p:roomInfo.password||''};render()},()=>{});
   unC=()=>{a1();a2()};
 }
-onAuthStateChanged(auth,u=>{user=u;subC();subMe();subRv();routeLoad();render()});
+onAuthStateChanged(auth,async u=>{user=u;organizerRoleCache=null;if(u&&u.uid!==MASTER_UID){try{const rr=await getDoc(doc(db,'organizerRoles',u.uid));organizerRoleCache=rr.exists()?rr.data():null}catch(e){console.warn('Não foi possível ler o cargo do organizador',e)}}subC();subMe();subRv();routeLoad();render()});
 function subMe(){
   un.forEach(f=>f());un=[];memOn=false;memInit=false;lineMsg=null;me=null;team=null;mem=[];rq=[];myst={};tReady=false;meReady=false;cr=false;sim=null;
   if(!user)return;
@@ -993,8 +993,8 @@ function pubView(){
 
 /* ---------- área do organizador ---------- */
 function loginHtml(title='Área do organizador'){
-  return `<section class="admin-login"><div class="login-mark">🔐</div><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 8px">${esc(title)}</h1><p class="muted">Entre com seu usuário ou e-mail e senha cadastrados pelo OWNER. Somente contas autorizadas conseguem abrir o painel.</p><label class="f"><span>Usuário ou e-mail</span><input type="text" autocomplete="username" placeholder="Seu usuário ou email@exemplo.com" value="${esc(lg.e)}" oninput="sl('e',this.value)"></label>
-<label class="f"><span>Senha</span><input type="password" autocomplete="current-password" placeholder="Digite sua senha" value="${esc(lg.p)}" oninput="sl('p',this.value)"></label>${noteHtml()}<button class="b p" style="width:100%" onclick="login()">Entrar no painel</button><p class="muted" style="margin:12px 0 0">Os usuários e permissões são cadastrados pelo OWNER. A autenticação por nome de usuário depende do cadastro seguro desse apelido no Firebase.</p></section>`;
+  return `<section class="admin-login"><div class="login-mark">🔐</div><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 8px">${esc(title)}</h1><p class="muted">Entre com o e-mail e a senha cadastrados pelo OWNER. Somente contas autorizadas conseguem abrir o painel.</p><label class="f"><span>E-mail</span><input type="email" autocomplete="username" placeholder="email@exemplo.com" value="${esc(lg.e)}" oninput="sl('e',this.value)"></label>
+<label class="f"><span>Senha</span><input type="password" autocomplete="current-password" placeholder="Digite sua senha" value="${esc(lg.p)}" oninput="sl('p',this.value)"></label>${noteHtml()}<button class="b p" style="width:100%" onclick="login()">Entrar no painel</button><p class="muted" style="margin:12px 0 0">O nome de usuário serve para identificação nos registros. Para entrar, use o e-mail da conta.</p></section>`;
 }
 function adminTeamsHtml(){
   const q=kfull(adminTq),L=q?adminTeamData.filter(t=>kfull(t.name||'').includes(q)):adminTeamData;
@@ -1056,19 +1056,21 @@ function ownerAdminView(){
   ];
   return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">PAINEL PRINCIPAL</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Todas as ferramentas do SPIDER XTREINOS ficam disponíveis pelas abas abaixo. O acesso da conta atual não é exibido nesta tela.</p></div>
   <section class="owner-card"><h3>Ferramentas do organizador</h3><p>As funções que já existiam continuam disponíveis: evento, times, escrever times, quedas, abates, sala, calls, punições, regras, redes, estatísticas, SPIDER HUB e texto.</p><div class="owner-grid" style="margin-top:12px">${ownerTabs.filter(x=>x[0]!=='owner').map(x=>`<button class="b" onclick="ga('${x[0]}')">${esc(x[1])}</button>`).join('')}</div></section>
-  <section class="owner-card"><h3>🛡️ Criar ORGANIZADOR BÁSICO</h3><p>Crie uma conta de organizador com permissões iniciais selecionadas pelo OWNER.</p><label class="f"><span>Nome do organizador básico</span><input id="newBasicName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newBasicUser" maxlength="30" placeholder="Ex.: organizador01"></label><label class="f"><span>E-mail da conta</span><input id="newBasicEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newBasicPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Permissões iniciais</span><select id="newBasicPermissions"><option value="limited">Básicas — somente áreas liberadas</option><option value="events">Eventos e inscrições</option><option value="teams">Times e jogadores</option><option value="results">Quedas, abates e ranking</option></select></label><button class="b p" type="button" onclick="ownerCreateOrganizer('basic')">Criar organizador básico</button><p class="muted" style="margin-top:9px">A conta será criada no Firebase Authentication pela função segura do servidor. Entregue a senha inicial ao organizador por um canal privado.</p></section>
-  <section class="owner-card"><h3>👑 Criar ORGANIZADOR PRINCIPAL</h3><p>Crie uma conta principal para outro organizador de confiança. O acesso é concedido exclusivamente pelo OWNER.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newOwnerUser" maxlength="30" placeholder="Ex.: principal01"></label><label class="f"><span>E-mail da conta</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newOwnerPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" onclick="ownerCreateOrganizer('principal')">Criar organizador principal</button><p class="muted" style="margin-top:9px">Somente o OWNER atual pode criar este nível. A senha não será salva no Firestore.</p></section>
-  <section class="owner-card"><h3>📨 Solicitações de acesso ao OWNER</h3><p>Quando um organizador abrir a aba OWNER sem ter esse nível de acesso, deverá aparecer a opção de solicitar entrada. As solicitações serão exibidas aqui para aprovação ou recusa do OWNER.</p><button class="b" type="button" disabled>Ver solicitações — aguardando backend seguro</button></section>
-  <section class="owner-card"><h3>🛡️ Gerenciar organizadores</h3><p>Depois que o backend seguro estiver configurado, será possível consultar os organizadores básicos e principais, alterar permissões, suspender, reativar ou remover acessos.</p><button class="b" type="button" disabled>Gerenciar organizadores — aguardando backend seguro</button></section>
+  <section class="owner-card"><h3>🛡️ Criar ORGANIZADOR BÁSICO</h3><p>Crie uma conta diretamente pelo painel OWNER. A senha inicial não será guardada no banco.</p><label class="f"><span>Nome do organizador</span><input id="newBasicName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Nome de usuário (identificação)</span><input id="newBasicUser" maxlength="30" placeholder="Ex.: organizador01"></label><label class="f"><span>E-mail da conta</span><input id="newBasicEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newBasicPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Permissões iniciais</span><select id="newBasicPermissions"><option value="limited">Básicas — eventos</option><option value="events">Eventos e inscrições</option><option value="teams">Times e jogadores</option><option value="results">Quedas, abates e ranking</option></select></label><button class="b p" type="button" onclick="ownerCreateOrganizer('basic')">Criar organizador básico</button></section>
+  <section class="owner-card"><h3>👑 Criar ORGANIZADOR PRINCIPAL</h3><p>Acesso às ferramentas de organização, mas sem acesso à Central OWNER.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Nome de usuário (identificação)</span><input id="newOwnerUser" maxlength="30" placeholder="Ex.: principal01"></label><label class="f"><span>E-mail da conta</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Senha inicial (mínimo 10 caracteres)</span><input id="newOwnerPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Crie uma senha inicial"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" onclick="ownerCreateOrganizer('principal')">Criar organizador principal</button></section>
+  <section class="owner-card"><h3>📜 LOGS — ORGANIZADORES BÁSICOS</h3><div>${ownerOrgRows.filter(x=>x.role==='basic').map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.name||'Sem nome')}</b><p class="muted">@${esc(x.username||'')} · ${esc(x.email||'')} · ${x.status==='active'?'Ativo':'Suspenso'}</p><small class="muted">Criado em ${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'data não disponível'} · Permissão: ${esc(x.permissions||'limited')}</small></div>`).join('')||'<p class="muted">Nenhum organizador básico cadastrado.</p>'}</div></section>
+  <section class="owner-card"><h3>📜 LOGS — ORGANIZADORES PRINCIPAIS</h3><div>${ownerOrgRows.filter(x=>x.role==='principal').map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.name||'Sem nome')}</b><p class="muted">@${esc(x.username||'')} · ${esc(x.email||'')} · ${x.status==='active'?'Ativo':'Suspenso'}</p><small class="muted">Criado em ${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'data não disponível'} · ${esc(x.reason||'Sem motivo informado')}</small></div>`).join('')||'<p class="muted">Nenhum organizador principal cadastrado.</p>'}</div></section>
+  <section class="owner-card"><h3>🧾 HISTÓRICO DE AÇÕES</h3><button class="b" type="button" onclick="ownerRefreshData()">Atualizar logs</button>${ownerDataBusy?'<p class="muted">Carregando...</p>':''}${ownerLogRows.map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.action||'Ação')}</b><p class="muted">${esc(x.name||'')} · ${esc(x.email||'')} · ${esc(x.role||'')}</p><small class="muted">${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'Data não disponível'}</small></div>`).join('')||'<p class="muted">Nenhum registro de log ainda.</p>'}</section>
   <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
   <section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> administração principal e gestão de acessos.<br><b>ADM:</b> ferramentas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Um ADM nunca poderá criar, remover, suspender ou alterar um OWNER.</p></section><button class="b" onclick="ga('e')">Abrir painel do organizador</button></div>`;
 }
 function adminView(){
   if(adminReauthRequired||!user)return loginHtml(at==='principal'?'Acesso do Organizador Principal':'Área do organizador');
-  if(at==='principal')return user.uid===MASTER_UID?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está reconhecido como OWNER.</p></div><button class="b p" onclick="ga(\'owner\')">Abrir Central OWNER</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO PRINCIPAL</span><h1 style="margin:10px 0 4px">Organizador Principal</h1><p class="muted">Esta função exige autorização individual do OWNER.</p></div><section class="owner-card"><h3>Solicitar acesso principal</h3><p>Entre com usuário/e-mail e senha. Se a conta ainda não foi autorizada pelo OWNER, o acesso permanecerá bloqueado.</p><p class="muted">A aprovação e a verificação de permissões serão conectadas ao backend seguro do Firebase.</p></section></div>';
+  if(at==='principal')return isPrincipal()?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está ativo. A Central OWNER continua exclusiva do proprietário.</p></div><button class="b p" onclick="ga(\'e\')">Abrir ferramentas de organização</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1>Organizador Principal</h1><p class="muted">Esta conta não possui autorização de organizador principal.</p></div></div>'; 
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
+  if(at!=='owner'&&!roleAllows(at)&&at!=='principal'){at='e';}
   if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>';
-  const adminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto'],['principal','Org. Principal']];if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
+  const allAdminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
   let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel do organizador</h1><p class="muted" style="margin:0">Escolha uma ferramenta para administrar a plataforma.</p></div>'+adminNav(adminTabs,at)+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
@@ -1147,23 +1149,49 @@ Object.assign(window,{
     const username=$(basic?'newBasicUser':'newOwnerUser')?.value.trim()||'';
     const email=$(basic?'newBasicEmail':'newOwnerEmail')?.value.trim().toLowerCase()||'';
     const password=$(basic?'newBasicPassword':'newOwnerPassword')?.value||'';
-    const permissions=basic?($('newBasicPermissions')?.value||'limited'): 'all';
+    const permissions=basic?($('newBasicPermissions')?.value||'limited'):'all';
     const reason=basic?'':($('newOwnerReason')?.value.trim()||'');
-    if(name.length<2||username.length<3||!email.includes('@')||password.length<10){note('Preencha nome, usuário, e-mail e senha inicial (mínimo 10 caracteres).','warn');return}
-    if(!/^[a-zA-Z0-9._-]+$/.test(username)){note('O usuário só pode conter letras, números, ponto, hífen e underline.','warn');return}
-    const btn=document.activeElement; if(btn&&btn.tagName==='BUTTON'){btn.disabled=true;btn.textContent='Criando conta...'}
+    const usernameKey=kfull(username);
+    if(name.length<2||username.length<3||!email.includes('@')||password.length<10){note('Preencha nome, usuário, e-mail e senha inicial (mínimo 10 caracteres).','warn');return render()}
+    if(!/^[a-zA-Z0-9._-]+$/.test(username)){note('O usuário só pode conter letras, números, ponto, hífen e underline.','warn');return render()}
+    const btn=document.activeElement;if(btn&&btn.tagName==='BUTTON'){btn.disabled=true;btn.textContent='Criando conta...'}
+    let secondaryApp=null,secondaryUser=null,roleSaved=false,aliasSaved=false;
     try{
-      const result=await createOrganizerCall({kind,name,username,email,password,permissions,reason});
-      if(result.data?.ok){note('Conta criada! UID: '+result.data.uid,'ok');render()}
-      else throw new Error('A função não confirmou a criação.');
-    }catch(e){console.error(e);const msgMap={'functions/unauthenticated':'Sua sessão expirou. Entre novamente.','functions/permission-denied':'Apenas o OWNER autorizado pode criar organizadores.','functions/already-exists':'Este e-mail ou usuário já está cadastrado.','functions/failed-precondition':'Backend ainda não publicado ou configuração incompleta.'};note(msgMap[e.code]||('Falha ao criar: '+(e.message||'verifique a função Firebase')),'warn');if(btn){btn.disabled=false;btn.textContent=basic?'Criar organizador básico':'Criar organizador principal'}}
+      const existing=await getDoc(doc(db,'organizerUsernames',usernameKey));
+      if(existing.exists())throw new Error('username-already-exists');
+      secondaryApp=initializeApp(firebaseConfig,'organizer-creator-'+Date.now());
+      const secondaryAuth=getAuth(secondaryApp);
+      const cred=await createUserWithEmailAndPassword(secondaryAuth,email,password);secondaryUser=cred.user;
+      const roleData={uid:secondaryUser.uid,role:kind,name,username,email,permissions,status:'active',createdBy:user.uid,createdAt:serverTimestamp(),reason:reason||''};
+      await setDoc(doc(db,'organizerRoles',secondaryUser.uid),roleData);roleSaved=true;
+      await setDoc(doc(db,'organizerUsernames',usernameKey),{email,uid:secondaryUser.uid,createdAt:serverTimestamp()});aliasSaved=true;
+      await addDoc(collection(db,'organizerAudit'),{action:'organizer_created',uid:secondaryUser.uid,role:kind,name,username,email,permissions,reason:reason||'',createdBy:user.uid,createdAt:serverTimestamp()});
+      note((basic?'Organizador básico':'Organizador principal')+' criado com sucesso! Compartilhe a senha inicial em particular.','ok');
+      $('newBasicName')&&($('newBasicName').value='');$('newBasicUser')&&($('newBasicUser').value='');$('newBasicEmail')&&($('newBasicEmail').value='');$('newBasicPassword')&&($('newBasicPassword').value='');$('newOwnerName')&&($('newOwnerName').value='');$('newOwnerUser')&&($('newOwnerUser').value='');$('newOwnerEmail')&&($('newOwnerEmail').value='');$('newOwnerPassword')&&($('newOwnerPassword').value='');$('newOwnerReason')&&($('newOwnerReason').value='');
+      await ownerRefreshData();
+    }catch(e){
+      console.error(e);
+      if(secondaryUser){try{if(roleSaved)await deleteDoc(doc(db,'organizerRoles',secondaryUser.uid));if(aliasSaved)await deleteDoc(doc(db,'organizerUsernames',usernameKey));await deleteUser(secondaryUser)}catch(cleanErr){console.warn('A conta pode ter sido criada parcialmente; confira Authentication e Firestore.',cleanErr)}}
+      if(roleSaved&&!aliasSaved){note('A conta foi criada, mas o apelido não foi salvo. Confira as regras de organizerUsernames antes de tentar novamente.','warn')}
+      else {const code=e.code||'';const msgMap={'auth/email-already-in-use':'Este e-mail já possui uma conta.','auth/weak-password':'A senha precisa ser mais forte.','permission-denied':'As regras do Firestore bloquearam a gravação do cargo ou do log.','username-already-exists':'Este nome de usuário já está cadastrado.'};note(msgMap[code]||msgMap[e.message]||('Não foi possível criar: '+(e.message||'verifique Firebase e regras.')),'warn')}
+    }finally{if(secondaryApp){try{await deleteApp(secondaryApp)}catch(e){}}if(btn){btn.disabled=false;btn.textContent=basic?'Criar organizador básico':'Criar organizador principal'}render()}
+  },
+  async ownerRefreshData(){
+    if(!user||user.uid!==MASTER_UID)return;
+    ownerDataBusy=true;render();
+    try{
+      const [roles,logs]=await Promise.all([getDocs(collection(db,'organizerRoles')),getDocs(query(collection(db,'organizerAudit'),orderBy('createdAt','desc'),limit(100)))]);
+      ownerOrgRows=roles.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.uid!==MASTER_UID);
+      ownerLogRows=logs.docs.map(d=>({id:d.id,...d.data()}));
+    }catch(e){console.error(e);note('Não foi possível carregar os logs. Confira as regras de leitura do OWNER.','warn')}
+    ownerDataBusy=false;render();
   },
   render,
   hubGo(v){hubTab=v;location.hash='#hub';render()},hubSet(k,v){hubForm[k]=v},hubPublish,hubEnableAlerts,hubVibrate,
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;if(t==='principal'){adminReauthRequired=true;lg.p='';msg=null;render();return}msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
+  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;if(t==='principal'){adminReauthRequired=true;lg.p='';msg=null;render();return}msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render();if(t==='owner')ownerRefreshData()},
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
@@ -1366,18 +1394,12 @@ Object.assign(window,{
   },
   async login(){
     try{
-      const entered=lg.e.trim();let email=entered;
-      if(!entered.includes('@')){
-        const key=kfull(entered);
-        if(!key)throw new Error('empty-user');
-        const alias=await getDoc(doc(db,'organizerUsernames',key));
-        if(!alias.exists()||!alias.data().email)throw new Error('username-not-found');
-        email=String(alias.data().email).trim();
-      }
+      const email=lg.e.trim().toLowerCase();
+      if(!email.includes('@'))throw new Error('email-required');
       await signInWithEmailAndPassword(auth,email,lg.p);
-      user=auth.currentUser;const tokenInfo=await getIdTokenResult(user,true);organizerRoleCache=String(tokenInfo.claims.organizerRole||'');lg.p='';adminReauthRequired=false;msg=null;
+      user=auth.currentUser;organizerRoleCache=null;if(user.uid!==MASTER_UID){const rr=await getDoc(doc(db,'organizerRoles',user.uid));organizerRoleCache=rr.exists()?rr.data():null}lg.p='';adminReauthRequired=false;msg=null;
       if(!isAdm()){note('Login realizado, mas esta conta ainda não tem acesso de organizador.','warn')}
-    }catch(e){console.error(e);note(e.message==='username-not-found'?'Usuário não cadastrado pelo OWNER. Tente com o e-mail ou solicite o cadastro.':'Usuário/e-mail ou senha incorretos.','warn')}
+    }catch(e){console.error(e);note(e.message==='email-required'?'Digite o e-mail cadastrado pelo OWNER.':'E-mail ou senha incorretos.','warn')}
     render();
   },
   logout:()=>signOut(auth),
