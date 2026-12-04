@@ -153,8 +153,8 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,serverTimestamp,addDoc,updateDoc,setDoc,where,Timestamp,deleteDoc,getDoc,getDocs,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-const ENV=window.SPIDER_ENV;
-if(!ENV||!ENV.firebaseConfig){document.body.innerHTML='<p style="padding:24px;color:#f87171;font:16px sans-serif">Configuração do ambiente ausente. Gere o site com: node build.mjs official (ou test).</p>';throw new Error('SPIDER_ENV ausente')}
+/* Sem build (arquivo aberto direto ou enviado sozinho), o site funciona como o OFICIAL. O build só troca isto para o SPIDER TESTE. */
+const ENV=window.SPIDER_ENV||{name:"oficial",isTest:false,masterUid:"V85KIVXHKkQmF2JciXGyXyf0M5t1",testUrl:"",firebaseConfig:{apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"}};
 const firebaseConfig=ENV.firebaseConfig;
 const MASTER_UID=ENV.masterUid||"";
 const ADMINS=[]; // E-mails extras de organizadores, se desejar.
