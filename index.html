@@ -1030,24 +1030,29 @@ function disciplineAdmin(){
 }
 
 function ownerAdminView(){
-  if(!user||user.uid!==MASTER_UID)return '<h1>OWNER</h1><p class="warn">Acesso exclusivo ao OWNER principal.</p>';
+  if(!user||user.uid!==MASTER_UID)return '<h1>OWNER</h1><p class="warn">Acesso não autorizado.</p>';
+  const ownerTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto'],['owner','Central OWNER']];
   const sections=[
-    ['👑','Gerenciar OWNERS','Criar, listar, suspender, reativar e remover acessos OWNER; registrar quem concedeu cada acesso.','Aguardando backend seguro'],
-    ['🛡️','Gerenciar ADMS','Criar e remover organizadores, suspender acessos, definir permissões individuais e consultar atividades.','Aguardando backend seguro'],
-    ['🔐','Permissões','Controlar acesso por seção: eventos, times, quedas, punições, regras, redes, estatísticas e SPIDER HUB.','Aguardando backend seguro'],
-    ['📜','Auditoria e histórico','Registrar autor, data, ação e alterações em contas, equipes, eventos, punições e configurações.','Aguardando backend seguro'],
-    ['🏆','Equipes e eventos','Consultar equipes e jogadores, temporadas, eventos, suspensões, punições e alterações no ranking.','Painel de consulta planejado'],
-    ['📢','Notificações','Preparar comunicados gerais, avisos oficiais e mensagens internas para organizadores.','Integração planejada'],
-    ['⚙️','Sistema e manutenção','Exibir estado do sistema, erros técnicos, manutenção, backups e opções de restauração.','Aguardando infraestrutura'],
-    ['🔒','Segurança','Verificar permissões no servidor, proteger ações críticas e impedir que ADM altere OWNER.','Requer regras e backend']
+    ['👑','OWNERS','Gerenciar organizadores principais, consultar acessos e acompanhar alterações.'],
+    ['🛡️','ADMS','Criar e remover organizadores, suspender acessos e definir permissões individuais.'],
+    ['🔐','PERMISSÕES','Controlar acesso a eventos, times, quedas, punições, regras, redes, estatísticas e SPIDER HUB.'],
+    ['📜','AUDITORIA','Histórico de quem fez cada alteração, quando e em qual área.'],
+    ['🏆','EQUIPES E EVENTOS','Acesso às equipes, jogadores, temporadas, x-treinos, suspensões e ranking.'],
+    ['📢','COMUNICAÇÃO','Avisos gerais, comunicados oficiais e mensagens para organizadores.'],
+    ['⚙️','SISTEMA','Manutenção, erros técnicos, backups e restauração de versões.'],
+    ['🔒','SEGURANÇA','Proteção das ações críticas e separação entre OWNER, ADM e USER.']
   ];
-  return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO MÁXIMO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Administração principal do SPIDER XTREINOS. Esta área é separada das ferramentas comuns do organizador.</p><p style="margin:12px 0 0"><b>Conta atual:</b> ${esc(user.email||'OWNER principal')}<br><span class="muted">Nível: OWNER · UID principal autorizado</span></p></div><div class="owner-note"><b>Importante — segurança:</b> esta versão adiciona a estrutura visual da Central OWNER. Criar/remover contas, conceder permissões, gravar auditoria confiável e restaurar backups exige backend seguro (por exemplo, Cloud Functions) e regras do Firestore. Não é seguro executar essas ações diretamente no HTML público; por isso, os controles abaixo ainda não fingem executar operações.</div><div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p><span class="owner-state">${x[3]}</span></section>`).join('')}</div><section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> controle máximo e gestão de acessos.<br><b>ADM:</b> acesso somente às áreas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Regra prevista: ADM não pode criar, remover, suspender ou alterar OWNER.</p></section><button class="b" onclick="ga('e')">Voltar ao painel do organizador</button></div>`;
+  return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">PAINEL PRINCIPAL</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Todas as ferramentas do SPIDER XTREINOS ficam disponíveis pelas abas abaixo. O acesso da conta atual não é exibido nesta tela.</p></div>
+  <section class="owner-card"><h3>Ferramentas do organizador</h3><p>As funções que já existiam continuam disponíveis: evento, times, escrever times, quedas, abates, sala, calls, punições, regras, redes, estatísticas, SPIDER HUB e texto.</p><div class="owner-grid" style="margin-top:12px">${ownerTabs.filter(x=>x[0]!=='owner').map(x=>`<button class="b" onclick="ga('${x[0]}')">${esc(x[1])}</button>`).join('')}</div></section>
+  <section class="owner-card"><h3>👑 Criar acesso de ORGANIZADOR PRINCIPAL (OWNER)</h3><p>Cadastre os dados da pessoa que deverá receber acesso principal. O acesso só poderá ser ativado depois da validação segura no servidor; não será concedido apenas por preencher este formulário.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>E-mail da conta que receberá o acesso</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar acesso OWNER — aguardando backend seguro</button><p class="muted" style="margin-top:9px">A criação real exige uma função administrativa no servidor para validar o OWNER que concede, atribuir a função e atualizar as regras do Firebase. Não é seguro liberar isso diretamente pelo HTML público.</p></section>
+  <section class="owner-card"><h3>🛡️ Gerenciar acessos de ADMS</h3><p>O cadastro, suspensão, reativação e remoção de ADMS também precisam ser executados pelo servidor. Cada ADM deverá receber somente as permissões liberadas pelo OWNER.</p><button class="b" type="button" disabled>Gerenciar ADMS — aguardando backend seguro</button></section>
+  <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
+  <section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> administração principal e gestão de acessos.<br><b>ADM:</b> ferramentas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Um ADM nunca poderá criar, remover, suspender ou alterar um OWNER.</p></section><button class="b" onclick="ga('e')">Abrir painel do organizador</button></div>`;
 }
-
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<h1>OWNER</h1><p class="warn">Acesso exclusivo ao OWNER principal.</p>';
+  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<h1>OWNER</h1><p class="warn">Acesso não autorizado.</p>';
   const adminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
   let h='<h1>Painel do organizador</h1>'+nav(adminTabs,at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
@@ -1125,7 +1130,7 @@ Object.assign(window,{
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso exclusivo ao OWNER principal.','warn');at='e';render();return}at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
+  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
