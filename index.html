@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPIDER XTREINOS</title>
-<script>window.SPIDER_ENV=/*SPIDER_ENV_BEGIN*/null/*SPIDER_ENV_END*/;</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -132,8 +131,9 @@ details.sx .sxb{padding:0 20px 16px}
 /* ---------- SPIDER HUB: notificações, ID, awards, champions, ao vivo, duelos e medalhas ---------- */
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.hub-tile{display:block;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx);font:600 16px Barlow,sans-serif;text-decoration:none}.hub-tile b{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--ac);margin-bottom:3px}.hub-tile small{display:block;color:var(--mu);font-size:13px}.hub-card{padding:14px;margin:10px 0}.hub-line{padding:10px 0;border-top:1px solid var(--ln)}.hub-id{border:1px solid var(--ac);border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(239,35,60,.18),rgba(12,7,11,.94))}.hub-id strong{font:700 26px "Barlow Condensed",sans-serif}.hub-tag{display:inline-block;border:1px solid var(--ac);border-radius:999px;padding:3px 9px;color:#ffd6dc;font-size:12px}.hub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
-#envbar{background:repeating-linear-gradient(45deg,#ffb020 0 14px,#e69a10 14px 28px);color:#1b0a11;text-align:center;font:700 13px Barlow,sans-serif;padding:5px 8px;letter-spacing:.04em}
-.rel-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.rel-row small{display:block;color:var(--mu)}.rel-row code{color:#ffb020}
+
+.owner-wrap{display:grid;gap:12px}.owner-hero{border:1px solid #6b252b;background:linear-gradient(135deg,rgba(125,18,28,.28),rgba(12,12,16,.96));border-radius:16px;padding:18px}.owner-hero .tag{display:inline-block;color:#ff9aa2;border:1px solid #8c3038;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800;letter-spacing:1px}.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.owner-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}.owner-card h3{margin:0 0 7px}.owner-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.owner-card .owner-state{display:inline-block;margin-top:10px;color:#ffb5b9;font-size:11px;font-weight:800}.owner-note{border:1px solid #795b24;background:rgba(130,92,20,.12);border-radius:12px;padding:12px;color:#f0d49a;font-size:13px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -153,18 +153,10 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getFirestore,collection,doc,onSnapshot,query,orderBy,limit,writeBatch,serverTimestamp,addDoc,updateDoc,setDoc,where,Timestamp,deleteDoc,getDoc,getDocs,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-/* Sem build (arquivo aberto direto ou enviado sozinho), o site funciona como o OFICIAL. O build só troca isto para o SPIDER TESTE. */
-const ENV=window.SPIDER_ENV||{name:"oficial",isTest:false,masterUid:"V85KIVXHKkQmF2JciXGyXyf0M5t1",testUrl:"",firebaseConfig:{apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"}};
-const firebaseConfig=ENV.firebaseConfig;
-const MASTER_UID=ENV.masterUid||"";
+const firebaseConfig={apiKey:"AIzaSyCSajNuSmcpVlTaEs6CXheoOEz6PzIbLRA",authDomain:"silva-xtreinos-testes.firebaseapp.com",databaseURL:"https://silva-xtreinos-testes-default-rtdb.firebaseio.com",projectId:"silva-xtreinos-testes",storageBucket:"silva-xtreinos-testes.firebasestorage.app",messagingSenderId:"345526895319",appId:"1:345526895319:web:7cb1cfa16cca08b6f7e692",measurementId:"G-LJKWJ0FPWG"};
+const MASTER_UID="V85KIVXHKkQmF2JciXGyXyf0M5t1";
 const ADMINS=[]; // E-mails extras de organizadores, se desejar.
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
-if(ENV.isTest){
-  document.title='SPIDER TESTE';
-  const bn=document.createElement('div');bn.id='envbar';bn.textContent='🧪 SPIDER TESTE · ambiente de testes · dados fictícios';
-  document.body.insertBefore(bn,document.body.firstChild);
-  document.querySelectorAll('header.bar b,#drawer .t').forEach(e=>{e.textContent='SPIDER TESTE'});
-}
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -195,7 +187,6 @@ let hubData={notices:[],awards:[],live:[],championship:{name:'SPIDER Champions',
 let dform={team:'',type:'warning',points:'5',days:'7',reason:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase()));
-const isMaster=()=>!!user&&!!MASTER_UID&&user.uid===MASTER_UID;
 const inAdmin=()=>location.hash==='#admin';
 const note=(t,c)=>{msg={t,c}};
 const noteHtml=()=>msg?`<p class="${msg.c}">${esc(msg.t)}</p>`:'';
@@ -1037,16 +1028,34 @@ function disciplineAdmin(){
   h+='<h2>Histórico de punições</h2>'+(hist.length?hist.map(x=>`<div class="card disc-card"><b>${esc(x.teamName||x.teamId)} · ${x.type==='warning'?'Advertência':x.type==='points'?'Desconto de '+x.points+' pontos':'Desclassificação'}</b><p class="muted">${new Date(x.createdAt||Date.now()).toLocaleString('pt-BR')}${x.eventName?' · '+esc(x.eventName):''}${x.cancelledAt?' · Cancelada':''}</p><p class="rtxt">Motivo: ${esc(x.reason||'—')}</p>${!x.cancelledAt?`<button class="b" onclick="removePunishment('${esc(x.id)}')">Remover punição</button>`:'<p class="muted">Punição removida do ranking</p>'}</div>`).join(''):'<p class="muted">Nenhuma punição registrada.</p>');
   return h;
 }
+
+function ownerAdminView(){
+  if(!user||user.uid!==MASTER_UID)return '<h1>OWNER</h1><p class="warn">Acesso exclusivo ao OWNER principal.</p>';
+  const sections=[
+    ['👑','Gerenciar OWNERS','Criar, listar, suspender, reativar e remover acessos OWNER; registrar quem concedeu cada acesso.','Aguardando backend seguro'],
+    ['🛡️','Gerenciar ADMS','Criar e remover organizadores, suspender acessos, definir permissões individuais e consultar atividades.','Aguardando backend seguro'],
+    ['🔐','Permissões','Controlar acesso por seção: eventos, times, quedas, punições, regras, redes, estatísticas e SPIDER HUB.','Aguardando backend seguro'],
+    ['📜','Auditoria e histórico','Registrar autor, data, ação e alterações em contas, equipes, eventos, punições e configurações.','Aguardando backend seguro'],
+    ['🏆','Equipes e eventos','Consultar equipes e jogadores, temporadas, eventos, suspensões, punições e alterações no ranking.','Painel de consulta planejado'],
+    ['📢','Notificações','Preparar comunicados gerais, avisos oficiais e mensagens internas para organizadores.','Integração planejada'],
+    ['⚙️','Sistema e manutenção','Exibir estado do sistema, erros técnicos, manutenção, backups e opções de restauração.','Aguardando infraestrutura'],
+    ['🔒','Segurança','Verificar permissões no servidor, proteger ações críticas e impedir que ADM altere OWNER.','Requer regras e backend']
+  ];
+  return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO MÁXIMO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Administração principal do SPIDER XTREINOS. Esta área é separada das ferramentas comuns do organizador.</p><p style="margin:12px 0 0"><b>Conta atual:</b> ${esc(user.email||'OWNER principal')}<br><span class="muted">Nível: OWNER · UID principal autorizado</span></p></div><div class="owner-note"><b>Importante — segurança:</b> esta versão adiciona a estrutura visual da Central OWNER. Criar/remover contas, conceder permissões, gravar auditoria confiável e restaurar backups exige backend seguro (por exemplo, Cloud Functions) e regras do Firestore. Não é seguro executar essas ações diretamente no HTML público; por isso, os controles abaixo ainda não fingem executar operações.</div><div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p><span class="owner-state">${x[3]}</span></section>`).join('')}</div><section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> controle máximo e gestão de acessos.<br><b>ADM:</b> acesso somente às áreas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Regra prevista: ADM não pode criar, remover, suspender ou alterar OWNER.</p></section><button class="b" onclick="ga('e')">Voltar ao painel do organizador</button></div>`;
+}
+
 function adminView(){
   if(!user)return loginHtml();
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  let h='<h1>Painel do organizador</h1>'+nav([['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']].concat(isMaster()?[['v',ENV.isTest?'🚀 Publicar':'🕷️ SPIDER TESTE']]:[]),at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
+  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<h1>OWNER</h1><p class="warn">Acesso exclusivo ao OWNER principal.</p>';
+  const adminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
+  let h='<h1>Painel do organizador</h1>'+nav(adminTabs,at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
     h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
-  }else if(at==='v'){h+=releaseAdmin()}else if(at==='h'){h+=hubAdminView()}else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
+  }else if(at==='h'){h+=hubAdminView()}else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
     h+=teams.length?teams.map((t,i)=>{const c=contacts[t.id]||{},w=String(c.whatsapp||''),link=w?'https://wa.me/'+(w.length<=11?'55'+w:w):'';
@@ -1110,83 +1119,13 @@ async function guard(fn,okMsg){
   catch(e){console.error(e);note('Não foi possível concluir. Confira sua conexão e tente de novo.','warn')}
   render();
 }
-/* ---------- SPIDER TESTE · publicar no site oficial (somente organizador principal) ---------- */
-let rel={busy:false,confirm:'',confirmSha:'',hist:null,histBusy:false,status:null,msg:'',msgC:'muted',poll:0};
-const shortSha=x=>String(x||'').slice(0,7)||'—';
-async function relApi(path,body){
-  if(!isMaster())throw new Error('Somente o organizador principal pode usar isto.');
-  if(!ENV.publishApi)throw new Error('O endereço da API de publicação não está configurado (publishApi em envs/test.json).');
-  if(!auth.currentUser)throw new Error('Entre com a conta de organizador principal.');
-  const token=await auth.currentUser.getIdToken(true);
-  const r=await fetch(ENV.publishApi.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers:Object.assign({Authorization:'Bearer '+token},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
-  let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok)throw new Error(j.error||('Erro '+r.status));
-  return j;
-}
-async function relLoad(){
-  if(!ENV.isTest||!isMaster()||rel.histBusy)return;
-  rel.histBusy=true;render();
-  try{const [h,s]=await Promise.all([relApi('/history'),relApi('/status')]);rel.hist=h.commits||[];rel.status=s;if(!rel.busy)rel.msg=''}
-  catch(e){rel.msg=e.message;rel.msgC='warn'}
-  rel.histBusy=false;render();
-}
-function relAsk(kind,sha){rel.confirm=kind;rel.confirmSha=sha||'';rel.msg='';render()}
-function relCancel(){rel.confirm='';rel.confirmSha='';render()}
-async function relGo(){
-  if(!isMaster()||rel.busy||!rel.confirm)return;
-  const kind=rel.confirm,sha=rel.confirmSha;
-  rel.busy=true;rel.confirm='';rel.confirmSha='';rel.msg=kind==='pub'?'Publicando… criando backup e enviando a atualização.':'Restaurando versão… criando backup do que está no ar.';rel.msgC='muted';render();
-  try{
-    const j=kind==='pub'?await relApi('/publish',{sha:ENV.buildSha}):await relApi('/restore',{sha});
-    if(j.same){rel.msg='Nada a fazer: o site oficial já está igual a esta versão.';rel.msgC='ok'}
-    else{rel.msg='Enviado! Backup criado: '+j.backup+'. Aguardando o site oficial atualizar…';rel.msgC='ok';relPoll(j.sha,0)}
-  }catch(e){rel.msg=e.message;rel.msgC='warn'}
-  rel.busy=false;render();
-}
-function relPoll(sha,n){
-  clearTimeout(rel.poll);
-  rel.poll=setTimeout(async()=>{
-    let again=n<100;
-    try{
-      const s=await relApi('/status?sha='+encodeURIComponent(sha));
-      if(s.found){rel.status=s;if(s.status==='completed'){again=false;const ok=s.conclusion==='success';rel.msg=ok?'✅ Site oficial atualizado com sucesso.':'⚠️ A atualização foi enviada, mas a publicação do site falhou. Abra os detalhes no GitHub (Actions).';rel.msgC=ok?'ok':'warn';try{rel.hist=(await relApi('/history')).commits||[]}catch(e){}}}
-    }catch(e){}
-    render();
-    if(again)relPoll(sha,n+1);
-  },6000);
-}
-function relOpenTest(){if(ENV.testUrl)window.open(ENV.testUrl,'_blank','noopener')}
-const relBox=(text,okLabel)=>`<div class="card" style="padding:12px;margin:8px 0"><p style="margin:0 0 6px"><b>${esc(text)}</b></p><p class="muted" style="margin:0 0 10px">Um backup do site oficial atual é criado automaticamente antes da troca.</p><div class="row" style="margin:0"><button class="b p" onclick="relGo()">${esc(okLabel)}</button><button class="b" onclick="relCancel()">Cancelar</button></div></div>`;
-function releaseAdmin(){
-  if(!isMaster())return '';
-  if(!ENV.isTest){
-    return `<h2>🕷️ SPIDER TESTE</h2><p class="muted">Ambiente de testes privado: mesmo visual e mesmas funções do site, mas com dados fictícios e separados dos dados reais. As atualizações são conferidas lá antes de irem para o site oficial.</p>`
-      +(ENV.testUrl?`<button class="b p" onclick="relOpenTest()">Abrir SPIDER TESTE</button><p class="muted">O acesso é protegido no servidor: só a sua conta de organizador principal consegue entrar. A publicação e a restauração de versões são feitas lá.</p>`:'<p class="warn">O endereço do SPIDER TESTE ainda não foi configurado (testUrl em envs/official.json).</p>')
-      +`<p class="muted">Versão deste site oficial: <b>${esc(shortSha(ENV.buildSha))}</b></p>`;
-  }
-  const st=rel.status;
-  let h=`<h2>🚀 Publicar no site oficial</h2><p class="muted">Você está no SPIDER TESTE. Quando tudo estiver certo, publique: o site oficial recebe exatamente esta versão. Os dados reais não são alterados.</p><div class="card" style="padding:14px">`
-    +`<p style="margin:0">Versão em teste: <b>${esc(shortSha(ENV.buildSha))}</b></p><p class="muted" style="margin:2px 0 12px">Gerada em ${esc(ENV.builtAt?new Date(ENV.builtAt).toLocaleString('pt-BR'):'—')}</p>`;
-  if(rel.confirm==='pub')h+=relBox('Publicar a versão '+shortSha(ENV.buildSha)+' no site oficial?','Sim, publicar agora');
-  else h+=`<button class="b p" ${rel.busy||!ENV.buildSha?'disabled':''} onclick="relAsk('pub')">PUBLICAR NO SITE OFICIAL</button>`+(!ENV.buildSha?'<p class="warn" style="margin:8px 0 0">Esta versão não tem identificação (build local). Publique somente a versão gerada pelo servidor.</p>':'');
-  if(rel.msg)h+=`<p class="${rel.msgC}" style="margin:10px 0 0">${esc(rel.msg)}</p>`;
-  if(st&&st.found)h+=`<p class="muted" style="margin:10px 0 0">Último deploy oficial: ${st.status==='completed'?(st.conclusion==='success'?'✅ concluído':'⚠️ falhou'):'⏳ em andamento'}${st.url?` · <a href="${esc(st.url)}" target="_blank" rel="noopener">detalhes</a>`:''}</p>`;
-  h+='</div><h2>Histórico de versões do site oficial</h2><p class="muted">Cada publicação vira uma versão. Se algo der errado, restaure uma anterior.</p>';
-  if(rel.histBusy&&!rel.hist)h+='<p class="muted">Carregando…</p>';
-  else if(rel.hist){
-    h+='<div class="card" style="padding:4px 14px">'+(rel.hist.length?rel.hist.map((c,i)=>`<div class="rel-row"><span><b>${esc(c.msg)}</b><small>${esc(new Date(c.date).toLocaleString('pt-BR'))} · <code>${esc(shortSha(c.sha))}</code>${i===0?' · <b>no ar agora</b>':''}</small></span>${i===0?'':(rel.confirm==='res'&&rel.confirmSha===c.sha?'':`<button class="b" ${rel.busy?'disabled':''} onclick="relAsk('res','${esc(c.sha)}')">Restaurar</button>`)}</div>${rel.confirm==='res'&&rel.confirmSha===c.sha?relBox('Restaurar o site oficial para a versão '+shortSha(c.sha)+'?','Sim, restaurar'):''}`).join(''):'<p class="muted">Sem versões.</p>')+'</div>';
-  }
-  h+=`<div class="row" style="margin-top:10px"><button class="b" onclick="relLoad()">Atualizar histórico</button></div>`;
-  return h;
-}
-
 Object.assign(window,{
-  render,relAsk,relCancel,relGo,relLoad,relOpenTest,
+  render,
   hubGo(v){hubTab=v;location.hash='#hub';render()},hubSet(k,v){hubForm[k]=v},hubPublish,hubEnableAlerts,hubVibrate,
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='v')relLoad();if(t==='m')loadAdminTeams();render()},
+  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso exclusivo ao OWNER principal.','warn');at='e';render();return}at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
