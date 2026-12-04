@@ -23,6 +23,14 @@ a{color:var(--ac)}
 nav{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
 nav button{flex:1 0 auto;padding:11px 12px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:600 14px Barlow,sans-serif;border-radius:8px}
 nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.admin-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 18px}
+.admin-launcher button{min-height:76px;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid var(--ln);border-radius:13px;background:linear-gradient(145deg,rgba(45,16,25,.96),rgba(12,9,13,.98));color:var(--tx);font:600 15px Barlow,sans-serif;box-shadow:0 5px 16px #0005}
+.admin-launcher button.on{border-color:var(--ac);background:linear-gradient(145deg,rgba(239,35,60,.32),rgba(20,8,13,.98));box-shadow:0 0 0 1px var(--ac) inset}
+.admin-launcher .admin-ico{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:rgba(239,35,60,.16);font-size:19px}
+.admin-launcher small{display:block;color:var(--mu);font-size:11px;font-weight:400;margin-top:3px}
+.admin-login{max-width:440px;margin:18px auto;padding:20px;border:1px solid var(--ln);border-radius:18px;background:linear-gradient(145deg,rgba(53,15,25,.96),rgba(12,9,13,.98));box-shadow:0 18px 50px #0008}
+.admin-login .login-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:var(--ac);font-size:26px;margin-bottom:13px}
+@media(max-width:380px){.admin-launcher{grid-template-columns:1fr}.admin-launcher button{min-height:64px}}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 input,select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0;width:100%}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
@@ -173,7 +181,7 @@ function similares(n){
     return ok?{t,exact}:null}).filter(Boolean);
 }
 const ttl={},ttlBusy=new Set();
-let ev=null,teams=[],contacts={},user=null,tab='i',at='e',cur=0,msg=null,busy=false;
+let ev=null,teams=[],contacts={},user=null,tab='i',at='e',cur=0,msg=null,busy=false,adminReauthRequired=false;
 let wk=[];
 let regras=null,rd=null,ew='',ow=null,cw=null,lastReg=null,redes=null,rdl=null;
 let evAll=null,pv=null,unS=()=>{},slotUsed=new Set(),claimed=new Set(),roomInfo=null,rview=null,unRv=()=>{},rmf={i:'',p:''},tAt=0,aAt=0,wAt=0,statsMeta=null,stBusy=false,stMsg='',stMsgC='muted',statsPublic=null,statsPublicBusy=false,statsPublicAt=0,statsSearch='',statsOpen={},statsRk='',statsAll=false,statsEv=null,statsEvBusy=false,statsTeam=null,statsTeamBusy=false,statsTeamKey='';
@@ -856,6 +864,7 @@ function waText(){
 
 /* ---------- visão pública ---------- */
 const nav=(list,cur,fn)=>'<nav>'+list.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="${fn}('${t[0]}')">${t[1]}</button>`).join('')+'</nav>';
+const adminNav=(list,cur)=>{const icons={e:'📅',t:'👥',m:'📝',q:'🎯',k:'💥',s:'🔑',d:'📞',p:'⚖️',g:'📜',w:'🌐',z:'📊',h:'🕷️',x:'📋',owner:'👑',principal:'👑'};return '<div class="admin-launcher">'+list.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="ga('${t[0]}')"><span class="admin-ico">${icons[t[0]]||'◆'}</span><span>${esc(t[1])}<small>${t[0]==='owner'?'Central exclusiva':t[0]==='principal'?'Área com acesso especial':t[0]==='e'?'Gerenciar x-treinos':'Abrir ferramentas'}</small></span></button>`).join('')+'</div>'};
 function teamsHtml(){
   if(!teams.length)return '<p class="muted">Nenhum time inscrito ainda.</p>';
   const by={};teams.forEach(t=>by[t.slot]=t);
@@ -980,9 +989,9 @@ function pubView(){
 }
 
 /* ---------- área do organizador ---------- */
-function loginHtml(){
-  return `<h1>Área do organizador</h1><label class="f"><span>E-mail</span><input type="email" value="${esc(lg.e)}" oninput="sl('e',this.value)"></label>
-<label class="f"><span>Senha</span><input type="password" value="${esc(lg.p)}" oninput="sl('p',this.value)"></label>${noteHtml()}<button class="b p" onclick="login()">Entrar</button>`;
+function loginHtml(title='Área do organizador'){
+  return `<section class="admin-login"><div class="login-mark">🔐</div><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 8px">${esc(title)}</h1><p class="muted">Entre com seu usuário ou e-mail e senha cadastrados pelo OWNER. Somente contas autorizadas conseguem abrir o painel.</p><label class="f"><span>Usuário ou e-mail</span><input type="text" autocomplete="username" placeholder="Seu usuário ou email@exemplo.com" value="${esc(lg.e)}" oninput="sl('e',this.value)"></label>
+<label class="f"><span>Senha</span><input type="password" autocomplete="current-password" placeholder="Digite sua senha" value="${esc(lg.p)}" oninput="sl('p',this.value)"></label>${noteHtml()}<button class="b p" style="width:100%" onclick="login()">Entrar no painel</button><p class="muted" style="margin:12px 0 0">Os usuários e permissões são cadastrados pelo OWNER. A autenticação por nome de usuário depende do cadastro seguro desse apelido no Firebase.</p></section>`;
 }
 function adminTeamsHtml(){
   const q=kfull(adminTq),L=q?adminTeamData.filter(t=>kfull(t.name||'').includes(q)):adminTeamData;
@@ -1044,17 +1053,20 @@ function ownerAdminView(){
   ];
   return `<div class="owner-wrap"><div class="owner-hero"><span class="tag">PAINEL PRINCIPAL</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted" style="margin:0">Todas as ferramentas do SPIDER XTREINOS ficam disponíveis pelas abas abaixo. O acesso da conta atual não é exibido nesta tela.</p></div>
   <section class="owner-card"><h3>Ferramentas do organizador</h3><p>As funções que já existiam continuam disponíveis: evento, times, escrever times, quedas, abates, sala, calls, punições, regras, redes, estatísticas, SPIDER HUB e texto.</p><div class="owner-grid" style="margin-top:12px">${ownerTabs.filter(x=>x[0]!=='owner').map(x=>`<button class="b" onclick="ga('${x[0]}')">${esc(x[1])}</button>`).join('')}</div></section>
-  <section class="owner-card"><h3>👑 Criar acesso de ORGANIZADOR PRINCIPAL (OWNER)</h3><p>Cadastre os dados da pessoa que deverá receber acesso principal. O acesso só poderá ser ativado depois da validação segura no servidor; não será concedido apenas por preencher este formulário.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>E-mail da conta que receberá o acesso</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar acesso OWNER — aguardando backend seguro</button><p class="muted" style="margin-top:9px">A criação real exige uma função administrativa no servidor para validar o OWNER que concede, atribuir a função e atualizar as regras do Firebase. Não é seguro liberar isso diretamente pelo HTML público.</p></section>
-  <section class="owner-card"><h3>🛡️ Gerenciar acessos de ADMS</h3><p>O cadastro, suspensão, reativação e remoção de ADMS também precisam ser executados pelo servidor. Cada ADM deverá receber somente as permissões liberadas pelo OWNER.</p><button class="b" type="button" disabled>Gerenciar ADMS — aguardando backend seguro</button></section>
+  <section class="owner-card"><h3>🛡️ Criar ORGANIZADOR BÁSICO</h3><p>Crie um acesso de organizador com permissões limitadas. O OWNER poderá definir quais áreas esse organizador consegue administrar.</p><label class="f"><span>Nome do organizador básico</span><input id="newBasicName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newBasicUser" maxlength="30" placeholder="Ex.: organizador01"><span style="margin-top:8px">E-mail da conta</span><input id="newBasicEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Permissões iniciais</span><select id="newBasicPermissions"><option value="limited">Básicas — somente áreas liberadas</option><option value="events">Eventos e inscrições</option><option value="teams">Times e jogadores</option><option value="results">Quedas, abates e ranking</option></select></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar organizador básico — aguardando backend seguro</button><p class="muted" style="margin-top:9px">O OWNER será o único que poderá cadastrar esse acesso. A criação real (usuário, senha inicial e permissões) será feita por uma função segura no servidor; não é seguro criar contas diretamente pelo HTML público.</p></section>
+  <section class="owner-card"><h3>👑 Criar ORGANIZADOR PRINCIPAL</h3><p>Crie um acesso principal para outro organizador de confiança. Esse nível terá acesso ampliado, conforme as permissões definidas pelo OWNER.</p><label class="f"><span>Nome do organizador principal</span><input id="newOwnerName" maxlength="50" placeholder="Nome para identificação"></label><label class="f"><span>Usuário de acesso</span><input id="newOwnerUser" maxlength="30" placeholder="Ex.: principal01"><span style="margin-top:8px">E-mail da conta</span><input id="newOwnerEmail" type="email" maxlength="120" placeholder="email@exemplo.com"></label><label class="f"><span>Motivo da concessão</span><input id="newOwnerReason" maxlength="180" placeholder="Motivo (opcional)"></label><button class="b p" type="button" disabled title="Requer backend seguro">Criar organizador principal — aguardando backend seguro</button><p class="muted" style="margin-top:9px">Somente o OWNER atual poderá criar outro Organizador Principal. A conta e o nível principal serão liberados por uma função segura no servidor, nunca por uma alteração feita no navegador.</p></section>
+  <section class="owner-card"><h3>📨 Solicitações de acesso ao OWNER</h3><p>Quando um organizador abrir a aba OWNER sem ter esse nível de acesso, deverá aparecer a opção de solicitar entrada. As solicitações serão exibidas aqui para aprovação ou recusa do OWNER.</p><button class="b" type="button" disabled>Ver solicitações — aguardando backend seguro</button></section>
+  <section class="owner-card"><h3>🛡️ Gerenciar organizadores</h3><p>Depois que o backend seguro estiver configurado, será possível consultar os organizadores básicos e principais, alterar permissões, suspender, reativar ou remover acessos.</p><button class="b" type="button" disabled>Gerenciar organizadores — aguardando backend seguro</button></section>
   <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
   <section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> administração principal e gestão de acessos.<br><b>ADM:</b> ferramentas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Um ADM nunca poderá criar, remover, suspender ou alterar um OWNER.</p></section><button class="b" onclick="ga('e')">Abrir painel do organizador</button></div>`;
 }
 function adminView(){
-  if(!user)return loginHtml();
+  if(adminReauthRequired||!user)return loginHtml(at==='principal'?'Acesso do Organizador Principal':'Área do organizador');
+  if(at==='principal')return user.uid===MASTER_UID?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está reconhecido como OWNER.</p></div><button class="b p" onclick="ga(\'owner\')">Abrir Central OWNER</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO PRINCIPAL</span><h1 style="margin:10px 0 4px">Organizador Principal</h1><p class="muted">Esta função exige autorização individual do OWNER.</p></div><section class="owner-card"><h3>Solicitar acesso principal</h3><p>Entre com usuário/e-mail e senha. Se a conta ainda não foi autorizada pelo OWNER, o acesso permanecerá bloqueado.</p><p class="muted">A aprovação e a verificação de permissões serão conectadas ao backend seguro do Firebase.</p></section></div>';
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<h1>OWNER</h1><p class="warn">Acesso não autorizado.</p>';
-  const adminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
-  let h='<h1>Painel do organizador</h1>'+nav(adminTabs,at,'ga')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
+  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>';
+  const adminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto'],['principal','Org. Principal']];if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
+  let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel do organizador</h1><p class="muted" style="margin:0">Escolha uma ferramenta para administrar a plataforma.</p></div>'+adminNav(adminTabs,at)+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
@@ -1130,7 +1142,7 @@ Object.assign(window,{
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
+  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;if(t==='principal'){adminReauthRequired=true;lg.p='';msg=null;render();return}msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render()},
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
@@ -1332,8 +1344,19 @@ Object.assign(window,{
     busy=false;render();
   },
   async login(){
-    try{await signInWithEmailAndPassword(auth,lg.e.trim(),lg.p);lg.p='';msg=null}
-    catch(e){note('E-mail ou senha incorretos.','warn')}
+    try{
+      const entered=lg.e.trim();let email=entered;
+      if(!entered.includes('@')){
+        const key=kfull(entered);
+        if(!key)throw new Error('empty-user');
+        const alias=await getDoc(doc(db,'organizerUsernames',key));
+        if(!alias.exists()||!alias.data().email)throw new Error('username-not-found');
+        email=String(alias.data().email).trim();
+      }
+      await signInWithEmailAndPassword(auth,email,lg.p);
+      user=auth.currentUser;lg.p='';adminReauthRequired=false;msg=null;
+      if(!isAdm()){note('Login realizado, mas esta conta ainda não tem acesso de organizador.','warn')}
+    }catch(e){console.error(e);note(e.message==='username-not-found'?'Usuário não cadastrado pelo OWNER. Tente com o e-mail ou solicite o cadastro.':'Usuário/e-mail ou senha incorretos.','warn')}
     render();
   },
   logout:()=>signOut(auth),
@@ -1445,6 +1468,8 @@ function render(){
     bg.appendChild(e);
   }
 })();
+if(location.hash==='#admin')adminReauthRequired=true;
+addEventListener('hashchange',()=>{if(location.hash==='#admin'){adminReauthRequired=true;lg.p='';msg=null}render()});
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
