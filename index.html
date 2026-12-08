@@ -166,6 +166,7 @@ const MASTER_UID="V85KIVXHKkQmF2JciXGyXyf0M5t1";
 const ADMINS=[]; // E-mails extras de organizadores, se desejar.
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 let organizerRoleCache=null,ownerOrgRows=[],ownerLogRows=[],ownerDataBusy=false;
+let maintenanceData={enabled:false,message:'Estamos realizando uma manutenção. Voltaremos em breve.',startAt:null,endAt:null,tabs:{}},maintenanceReady=false,maintenanceUn=()=>{},maintenanceTick=null,ownerMaintenanceOpen=false;
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -549,6 +550,8 @@ function subC(){
   const a2=onSnapshot(doc(db,'events',evId,'room','info'),r=>{roomInfo=r.exists()?r.data():null;if(roomInfo&&!rmf.i&&!rmf.p)rmf={i:roomInfo.id||'',p:roomInfo.password||''};render()},()=>{});
   unC=()=>{a1();a2()};
 }
+maintenanceLoad();
+setInterval(()=>{if(maintenanceReady)render()},30000);
 onAuthStateChanged(auth,async u=>{user=u;organizerRoleCache=null;if(u&&u.uid!==MASTER_UID){try{const rr=await getDoc(doc(db,'organizerRoles',u.uid));organizerRoleCache=rr.exists()?rr.data():null}catch(e){console.warn('Não foi possível ler o cargo do organizador',e)}}subC();subMe();subRv();routeLoad();render()});
 function subMe(){
   un.forEach(f=>f());un=[];memOn=false;memInit=false;lineMsg=null;me=null;team=null;mem=[];rq=[];myst={};tReady=false;meReady=false;cr=false;sim=null;
@@ -1041,6 +1044,41 @@ function disciplineAdmin(){
   return h;
 }
 
+const SITE_SECTIONS=[
+  ['inicio','Início','#'],['times','Times','#times'],['meutime','Meu time','#meutime'],['perfil','Perfil','#perfil'],['redes','Redes','#redes'],['estatisticas','Estatísticas','#estatisticas'],['hub','SPIDER HUB','#hub'],['calls','Calls','#calls'],['entrar','Entrar','#entrar'],['admin','Área do organizador','#admin']
+];
+const msToInput=v=>{if(!v)return '';const d=v.toDate?v.toDate():new Date(v);if(Number.isNaN(d.getTime()))return '';const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const inputToMs=v=>!v?null:(v.toDate?v.toDate().getTime():new Date(v).getTime());
+function maintenanceActive(){
+  const now=Date.now(),m=maintenanceData||{};
+  if(m.enabled&&(!m.startAt||inputToMs(m.startAt)<=now)&&(!m.endAt||inputToMs(m.endAt)>now))return {all:true};
+  for(const [id,cfg] of Object.entries(m.tabs||{})){if(cfg?.enabled&&(!cfg.startAt||inputToMs(cfg.startAt)<=now)&&(!cfg.endAt||inputToMs(cfg.endAt)>now))return {all:false,id,cfg}}
+  return null;
+}
+function maintenanceLoad(){
+  if(maintenanceUn)maintenanceUn();
+  maintenanceUn=onSnapshot(doc(db,'config','siteMaintenance'),snap=>{maintenanceData=snap.exists()?{...maintenanceData,...snap.data()}:{...maintenanceData};maintenanceReady=true;render()},err=>{console.warn('Manutenção indisponível:',err);maintenanceReady=true;render()});
+}
+function maintenancePage(info){
+  const label=info.all?'SITE EM MANUTENÇÃO':(SITE_SECTIONS.find(x=>x[0]===info.id)?.[1]||'ÁREA EM MANUTENÇÃO');
+  const cfg=info.all?maintenanceData:info.cfg;
+  const end=inputToMs(cfg?.endAt),start=inputToMs(cfg?.startAt);
+  let period='';if(start&&start>Date.now())period='Início previsto: '+new Date(start).toLocaleString('pt-BR');if(end)period+=(period?' · ':'')+'Previsão de retorno: '+new Date(end).toLocaleString('pt-BR');
+  return `<section class="owner-wrap" style="max-width:680px;margin:9vh auto"><div class="owner-hero" style="text-align:center;padding:28px"><span class="tag">${esc(label)}</span><div style="font-size:48px;margin:15px 0">🛠️</div><h1>Estamos preparando tudo para voltar!</h1><p class="muted" style="line-height:1.7">${esc(cfg?.message||'Estamos realizando uma manutenção. Voltaremos em breve.')}</p>${period?`<p class="muted">${esc(period)}</p>`:''}<p class="muted" style="margin-top:18px">Agradecemos pela compreensão. Tente novamente mais tarde.</p></div></section>`;
+}
+function ownerMaintenanceView(){
+ const m=maintenanceData||{},tabs=m.tabs||{};
+ const allStart=msToInput(m.startAt),allEnd=msToInput(m.endAt);
+ return `<section class="owner-card"><h2>🛠️ Manutenção geral</h2><p>Ative agora ou programe um período. Durante a manutenção, os membros verão o aviso; a conta OWNER continuará com acesso.</p>
+ <label class="f"><span><input id="maintAllEnabled" type="checkbox" ${m.enabled?'checked':''} style="width:auto"> Ativar manutenção geral</span></label>
+ <label class="f"><span>Início (opcional; vazio = imediato)</span><input id="maintAllStart" type="datetime-local" value="${esc(allStart)}"></label>
+ <label class="f"><span>Encerramento (opcional; vazio = sem horário automático)</span><input id="maintAllEnd" type="datetime-local" value="${esc(allEnd)}"></label>
+ <label class="f"><span>Mensagem para os membros</span><textarea id="maintAllMessage" maxlength="600" rows="3">${esc(m.message||'Estamos realizando uma manutenção. Voltaremos em breve.')}</textarea></label>
+ <button class="b p" onclick="ownerSaveMaintenance('all')">Salvar manutenção geral</button></section>
+ <section class="owner-card"><h2>📑 Manutenção por aba</h2><p>Escolha uma aba para bloquear somente aquela parte do site. As outras continuam funcionando normalmente.</p>
+ <div class="owner-grid">${SITE_SECTIONS.map(([id,name])=>{const c=tabs[id]||{};return `<div class="owner-card"><h3>${esc(name)}</h3><label class="f"><span><input type="checkbox" id="mt_${id}_enabled" ${c.enabled?'checked':''} style="width:auto"> Colocar em manutenção</span></label><label class="f"><span>Início</span><input type="datetime-local" id="mt_${id}_start" value="${esc(msToInput(c.startAt))}"></label><label class="f"><span>Encerramento</span><input type="datetime-local" id="mt_${id}_end" value="${esc(msToInput(c.endAt))}"></label><label class="f"><span>Mensagem</span><textarea id="mt_${id}_message" maxlength="400" rows="2">${esc(c.message||'Esta área está temporariamente em manutenção. Volte em breve.')}</textarea></label><button class="b" onclick="ownerSaveMaintenance('${id}')">Salvar ${esc(name)}</button></div>`}).join('')}</div></section>
+ <section class="owner-card"><h3>Como funciona</h3><p>O agendamento é automático pelo horário do navegador de cada visitante. Se deixar o início vazio, a manutenção começa assim que for ativada. Se deixar o encerramento vazio, ela permanece ativa até você desligá-la.</p><p class="muted">A configuração é salva no Firestore em config/siteMaintenance. As regras precisam permitir leitura pública somente desse documento e escrita apenas pelo OWNER.</p></section>`;
+}
 function ownerAdminView(){
   if(!user||user.uid!==MASTER_UID)return '<h1>OWNER</h1><p class="warn">Acesso não autorizado.</p>';
   const ownerTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto'],['owner','Central OWNER']];
@@ -1061,6 +1099,7 @@ function ownerAdminView(){
   <section class="owner-card"><h3>📜 LOGS — ORGANIZADORES BÁSICOS</h3><div>${ownerOrgRows.filter(x=>x.role==='basic').map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.name||'Sem nome')}</b><p class="muted">@${esc(x.username||'')} · ${esc(x.email||'')} · ${x.status==='active'?'Ativo':'Suspenso'}</p><small class="muted">Criado em ${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'data não disponível'} · Permissão: ${esc(x.permissions||'limited')}</small></div>`).join('')||'<p class="muted">Nenhum organizador básico cadastrado.</p>'}</div></section>
   <section class="owner-card"><h3>📜 LOGS — ORGANIZADORES PRINCIPAIS</h3><div>${ownerOrgRows.filter(x=>x.role==='principal').map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.name||'Sem nome')}</b><p class="muted">@${esc(x.username||'')} · ${esc(x.email||'')} · ${x.status==='active'?'Ativo':'Suspenso'}</p><small class="muted">Criado em ${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'data não disponível'} · ${esc(x.reason||'Sem motivo informado')}</small></div>`).join('')||'<p class="muted">Nenhum organizador principal cadastrado.</p>'}</div></section>
   <section class="owner-card"><h3>🧾 HISTÓRICO DE AÇÕES</h3><button class="b" type="button" onclick="ownerRefreshData()">Atualizar logs</button>${ownerDataBusy?'<p class="muted">Carregando...</p>':''}${ownerLogRows.map(x=>`<div class="card" style="margin:8px 0;padding:10px"><b>${esc(x.action||'Ação')}</b><p class="muted">${esc(x.name||'')} · ${esc(x.email||'')} · ${esc(x.role||'')}</p><small class="muted">${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('pt-BR'):'Data não disponível'}</small></div>`).join('')||'<p class="muted">Nenhum registro de log ainda.</p>'}</section>
+  <section class="owner-card"><h3>🛠️ MANUTENÇÃO DO SITE</h3><p>Controle a manutenção geral ou escolha abas específicas, com datas, horários e avisos personalizados.</p><button class="b p" type="button" onclick="ga('maintenance')">Abrir gerenciamento de manutenção</button></section>
   <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
   <section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> administração principal e gestão de acessos.<br><b>ADM:</b> ferramentas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Um ADM nunca poderá criar, remover, suspender ou alterar um OWNER.</p></section><button class="b" onclick="ga('e')">Abrir painel do organizador</button></div>`;
 }
@@ -1068,6 +1107,7 @@ function adminView(){
   if(adminReauthRequired||!user)return loginHtml(at==='principal'?'Acesso do Organizador Principal':'Área do organizador');
   if(at==='principal')return isPrincipal()?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está ativo. A Central OWNER continua exclusiva do proprietário.</p></div><button class="b p" onclick="ga(\'e\')">Abrir ferramentas de organização</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1>Organizador Principal</h1><p class="muted">Esta conta não possui autorização de organizador principal.</p></div></div>'; 
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
+  if(at==='maintenance')return user.uid===MASTER_UID?ownerMaintenanceView():'<p class="warn">Acesso não autorizado.</p>';
   if(at!=='owner'&&!roleAllows(at)&&at!=='principal'){at='e';}
   if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>';
   const allAdminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
@@ -1176,6 +1216,26 @@ Object.assign(window,{
       else {const code=e.code||'';const msgMap={'auth/email-already-in-use':'Este e-mail já possui uma conta.','auth/weak-password':'A senha precisa ser mais forte.','permission-denied':'As regras do Firestore bloquearam a gravação do cargo ou do log.','username-already-exists':'Este nome de usuário já está cadastrado.'};note(msgMap[code]||msgMap[e.message]||('Não foi possível criar: '+(e.message||'verifique Firebase e regras.')),'warn')}
     }finally{if(secondaryApp){try{await deleteApp(secondaryApp)}catch(e){}}if(btn){btn.disabled=false;btn.textContent=basic?'Criar organizador básico':'Criar organizador principal'}render()}
   },
+  ownerOpenMaintenance(){ownerMaintenanceOpen=true;render()},
+  async ownerSaveMaintenance(section){
+    if(!user||user.uid!==MASTER_UID){note('Somente o OWNER pode alterar a manutenção.','warn');return render()}
+    try{
+      const snap=await getDoc(doc(db,'config','siteMaintenance'));
+      const current=snap.exists()?snap.data():{};
+      if(section==='all'){
+        const start=$('maintAllStart')?.value||'',end=$('maintAllEnd')?.value||'';
+        if(start&&end&&inputToMs(end)<=inputToMs(start))throw new Error('A data de encerramento precisa ser depois do início.');
+        await setDoc(doc(db,'config','siteMaintenance'),{...current,enabled:!!$('maintAllEnabled')?.checked,startAt:start?Timestamp.fromDate(new Date(start)):null,endAt:end?Timestamp.fromDate(new Date(end)):null,message:$('maintAllMessage')?.value.trim()||'Estamos realizando uma manutenção. Voltaremos em breve.',updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});
+      }else{
+        const enabled=$(`mt_${section}_enabled`)?.checked||false,start=$(`mt_${section}_start`)?.value||'',end=$(`mt_${section}_end`)?.value||'';
+        if(start&&end&&inputToMs(end)<=inputToMs(start))throw new Error('A data de encerramento precisa ser depois do início.');
+        const tabs={...(current.tabs||{}),[section]:{enabled,startAt:start?Timestamp.fromDate(new Date(start)):null,endAt:end?Timestamp.fromDate(new Date(end)):null,message:$(`mt_${section}_message`)?.value.trim()||'Esta área está temporariamente em manutenção. Volte em breve.'}};
+        await setDoc(doc(db,'config','siteMaintenance'),{tabs,updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});
+      }
+      note('Configuração de manutenção salva.','ok');
+    }catch(e){console.error(e);note(e.message||'Não foi possível salvar. Confira as regras do Firestore.','warn')}
+    render();
+  },
   async ownerRefreshData(){
     if(!user||user.uid!==MASTER_UID)return;
     ownerDataBusy=true;render();
@@ -1191,7 +1251,7 @@ Object.assign(window,{
   sl:(k,v)=>{lg[k]=v},selEv:id=>{selId=id;pickEv();msg=null;render()},sOpen:v=>{ow=v},sClose:v=>{cw=v},sn:(k,v)=>{nf[k]=v},gq:i=>{cur=i;render()},
   sf:(k,v)=>{f[k]=v},
   gt:t=>{tab=t;msg=null;if(t==='k')loadWeek();render()},
-  ga:t=>{if(t==='owner'&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;if(t==='principal'){adminReauthRequired=true;lg.p='';msg=null;render();return}msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render();if(t==='owner')ownerRefreshData()},
+  ga:t=>{if((t==='owner'||t==='maintenance')&&(!user||user.uid!==MASTER_UID)){note('Acesso não autorizado.','warn');at='e';render();return}at=t;if(t==='principal'){adminReauthRequired=true;lg.p='';msg=null;render();return}msg=null;if(t!=='g')rd=null;if(t!=='w')rdl=null;if(t==='z')loadStatsMeta();if(t==='m')loadAdminTeams();render();if(t==='owner')ownerRefreshData()},
   sAdminTq:v=>{adminTq=v},
   reloadAdminTeams(){loadAdminTeams()},
   loadPublicStats(force){loadPublicStats(!!force)},
@@ -1497,7 +1557,9 @@ function banner(){return user&&meReady&&!me?'<div class="card" style="padding:14
 function render(){
   const h=location.hash,p=h==='#admin'?'admin':h==='#redes'?'redes':h==='#entrar'?'entrar':h==='#perfil'?'perfil':h==='#times'?'times':h==='#estatisticas'?'estatisticas':h==='#hub'?'hub':h==='#meutime'?'meutime':h==='#calls'?'calls':h.startsWith('#jogador/')?'jogador':'inicio';
   const sc=[...document.querySelectorAll('.mapbox')].map(e=>[e.scrollLeft,e.scrollTop]);
-  $('app').innerHTML=p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?statsPublicView():p==='hub'?hubView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
+  const maint=maintenanceActive();const isOwner=!!user&&user.uid===MASTER_UID;const tabId=({inicio:'inicio',times:'times',meutime:'meutime',perfil:'perfil',redes:'redes',estatisticas:'estatisticas',hub:'hub',calls:'calls',entrar:'entrar',admin:'admin'}[p]||'inicio');
+  const blocked=maint&&(!isOwner)&&(maint.all||maint.id===tabId);
+  $('app').innerHTML=blocked?maintenancePage(maint):p==='admin'?adminView()+'<footer><a href="#" class="muted">← Voltar ao site</a></footer>':p==='redes'?redesView():p==='entrar'?(user?perfilView():loginView()):p==='perfil'?perfilView():p==='times'?timesView():p==='estatisticas'?statsPublicView():p==='hub'?hubView():p==='meutime'?meutimeView():p==='calls'?callsView():p==='jogador'?jogadorView():banner()+pubView();
   document.querySelectorAll('.mapbox').forEach((e,i)=>{if(sc[i]){e.scrollLeft=sc[i][0];e.scrollTop=sc[i][1]}});
   [['m1','inicio'],['m2','times'],['m3','meutime'],['m4','perfil'],['m5','redes'],['m6','admin']].forEach(([id,k])=>$(id).classList.toggle('on',k===p||(k==='perfil'&&p==='entrar')));
   const l=$('lgin');l.textContent=user?'Perfil':'Entrar';l.setAttribute('href',user?'#perfil':'#entrar');
