@@ -1069,7 +1069,7 @@ function maintenancePage(info){
 function ownerMaintenanceView(){
  const m=maintenanceData||{},tabs=m.tabs||{};
  const allStart=msToInput(m.startAt),allEnd=msToInput(m.endAt);
- return `<section class="owner-card"><h2>🛠️ Manutenção geral</h2><p>Ative agora ou programe um período. Durante a manutenção, os membros verão o aviso; a conta OWNER continuará com acesso.</p>
+ return `<div style="display:flex;justify-content:flex-start;margin:0 0 12px"><button class="b" type="button" onclick="ga('owner')">← Voltar à Central OWNER</button></div><section class="owner-card"><h2>🛠️ Manutenção geral</h2><p>Ative agora ou programe um período. Durante a manutenção, os membros verão o aviso; a conta OWNER continuará com acesso.</p>
  <label class="f"><span><input id="maintAllEnabled" type="checkbox" ${m.enabled?'checked':''} style="width:auto"> Ativar manutenção geral</span></label>
  <label class="f"><span>Início (opcional; vazio = imediato)</span><input id="maintAllStart" type="datetime-local" value="${esc(allStart)}"></label>
  <label class="f"><span>Encerramento (opcional; vazio = sem horário automático)</span><input id="maintAllEnd" type="datetime-local" value="${esc(allEnd)}"></label>
