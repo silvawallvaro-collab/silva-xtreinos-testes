@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+a<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPIDER XTREINOS</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#080a10">
+<meta name="theme-color" content="#09090d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPIDER XTREINOS">
@@ -143,222 +143,11 @@ details.sx .sxb{padding:0 20px 16px}
 .owner-wrap{display:grid;gap:12px}.owner-hero{border:1px solid #6b252b;background:linear-gradient(135deg,rgba(125,18,28,.28),rgba(12,12,16,.96));border-radius:16px;padding:18px}.owner-hero .tag{display:inline-block;color:#ff9aa2;border:1px solid #8c3038;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800;letter-spacing:1px}.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.owner-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}.owner-card h3{margin:0 0 7px}.owner-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.owner-card .owner-state{display:inline-block;margin-top:10px;color:#ffb5b9;font-size:11px;font-weight:800}.owner-note{border:1px solid #795b24;background:rgba(130,92,20,.12);border-radius:12px;padding:12px;color:#f0d49a;font-size:13px;line-height:1.5}
 
 
-/* Início inspirado na estrutura de referência, preservando a identidade SPIDER */
-.spider-ticker{overflow:hidden;white-space:nowrap;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background:rgba(12,7,11,.78);padding:9px 0;margin:0 -16px 18px}
-.spider-ticker-track{display:inline-block;min-width:max-content;animation:spider-marquee 32s linear infinite;color:#ffd6dc;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em}
-.spider-ticker-track span{padding:0 13px;color:var(--ac)}
-@keyframes spider-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.spider-home-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
-.spider-home-nav a{display:flex;justify-content:center;align-items:center;min-height:42px;padding:9px 4px;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--tx);text-decoration:none;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.06em}
-.spider-home-nav a:first-child{background:var(--ac);border-color:var(--ac);color:#fff}
-.spider-home-hero{position:relative;overflow:hidden;padding:25px 18px 22px;text-align:center;border:1px solid var(--ln);border-radius:17px;background:linear-gradient(150deg,rgba(67,13,26,.92),rgba(17,8,14,.96) 68%);box-shadow:0 16px 42px #0007}
-.spider-home-hero:before{content:"";position:absolute;width:220px;height:220px;right:-105px;top:-125px;border-radius:50%;border:1px solid rgba(255,170,185,.16);box-shadow:0 0 0 18px rgba(239,35,60,.035),0 0 0 38px rgba(239,35,60,.025)}
-.spider-home-kicker{display:inline-block;padding:5px 10px;border:1px solid rgba(255,190,198,.3);border-radius:99px;color:#ffd6dc;font-size:11px;font-weight:700;letter-spacing:.16em}
-.spider-home-title{font:700 clamp(42px,12vw,62px)/.92 "Barlow Condensed",sans-serif;letter-spacing:.025em;margin:15px 0 8px;text-shadow:0 5px 24px #ef233c55}
-.spider-home-sub{color:#f0cbd2;font-size:14px;letter-spacing:.16em;font-weight:600}
-.spider-home-copy{max-width:390px;margin:12px auto 17px;color:var(--mu);font-size:14px;line-height:1.6}
-.spider-home-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.spider-home-actions a{min-width:135px;text-align:center}
-.spider-home-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 18px}
-.spider-home-fact{padding:12px 6px;text-align:center;border:1px solid var(--ln);border-radius:11px;background:rgba(15,8,13,.82)}
-.spider-home-fact b{display:block;color:#fff;font:700 22px "Barlow Condensed",sans-serif}
-.spider-home-fact small{display:block;color:var(--mu);font-size:10px;letter-spacing:.06em}
-.spider-home-section-title{display:flex;align-items:center;gap:9px;margin:20px 0 9px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.08em}
-.spider-home-section-title:after{content:"";height:1px;flex:1;background:var(--ln)}
-.spider-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.spider-home-links a{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(145deg,rgba(43,13,22,.94),rgba(12,9,13,.98));color:var(--tx);text-decoration:none}
-.spider-home-links .ico{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:rgba(239,35,60,.15);font-size:18px}
-.spider-home-links b{display:block;font-size:14px}
-.spider-home-links small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
-.spider-home-event{padding:14px;border:1px solid var(--ln);border-radius:13px;background:var(--sf)}
-@media(max-width:360px){.spider-home-nav a{font-size:12px}.spider-home-facts{gap:5px}.spider-home-fact b{font-size:19px}}
-@media(prefers-reduced-motion:reduce){.spider-ticker-track{animation:none}}
-
-
-/* =========================================================
-   SPIDER XTREINOS — REDESIGN 2026 / NOVA IDENTIDADE VISUAL
-   Camada visual independente: preserva o motor e os IDs.
-   ========================================================= */
-:root{
- --sf:rgba(15,18,27,.88);--tx:#f5f7fb;--mu:#9ca8ba;
- --ac:#ff304d;--acx:#fff;--ln:rgba(255,65,91,.24);
- --ok:#43d9a3;--er:#ff647c;--panel:rgba(16,20,30,.82);
- --line:rgba(255,255,255,.085);--gold:#ffc66d;
- color-scheme:dark
-}
-html{background:#07090e;scroll-behavior:smooth}
-body{
- min-height:100vh;color:var(--tx);
- background:
-  radial-gradient(ellipse at 12% 8%,rgba(255,35,67,.19),transparent 32%),
-  radial-gradient(ellipse at 88% 24%,rgba(93,43,79,.15),transparent 30%),
-  linear-gradient(135deg,#080a10 0%,#0d1019 48%,#08090f 100%);
- font-family:Barlow,system-ui,sans-serif
-}
-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;
- background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
- background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
-#bg{position:fixed;inset:0;opacity:.42}
-#bg .moon{width:330px;height:330px;top:80px;left:auto;right:-150px;opacity:.16;box-shadow:inset 40px -12px 0 #ff405c,0 0 100px rgba(255,48,77,.2)}
-#bg .bgname{font-size:clamp(100px,25vw,260px);color:rgba(255,48,77,.045);filter:blur(1px);font-style:italic;letter-spacing:-.04em}
-#bg .ph{opacity:.25!important;color:#ff8294}
-main{width:min(1180px,100%);max-width:1180px;margin:0 auto;padding:30px 28px 100px}
-.bar{
- position:sticky;top:0;z-index:50;min-height:76px;padding:12px max(24px,calc((100vw - 1180px)/2));
- background:rgba(7,9,15,.84);border-bottom:1px solid rgba(255,255,255,.09);
- backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
-}
-.bar button{width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045)}
-.bar button i{background:#fff;width:19px;height:2px}
-.bar b{font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.17em;color:#fff}
-.bar b:before{content:"✦";color:var(--ac);margin-right:10px}
-.bar .lg{margin-left:auto;padding:11px 20px;border:1px solid rgba(255,48,77,.6);background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 24px rgba(255,48,77,.2);font-weight:700}
-.spider-home-nav{
- width:min(1180px,100%)!important;max-width:1180px!important;margin:16px auto 0!important;padding:0 28px!important;
- display:flex;gap:9px;position:relative;z-index:2
-}
-.spider-home-nav a{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:rgba(18,22,32,.76);font:700 13px Barlow,sans-serif;letter-spacing:.13em;transition:.2s}
-.spider-home-nav a:hover{transform:translateY(-2px);border-color:var(--ac);background:rgba(255,48,77,.12)}
-.spider-home-nav a:first-child{background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 22px rgba(255,48,77,.18)}
-#drawer{background:rgba(9,12,19,.97);border-right:1px solid rgba(255,48,77,.35);box-shadow:25px 0 80px #0009;backdrop-filter:blur(20px)}
-#drawer .t{font-size:22px;padding:12px 14px 22px}
-#drawer a{border:1px solid transparent;border-radius:12px;font-size:15px;transition:.18s}
-#drawer a:hover{background:rgba(255,255,255,.06);border-color:var(--line)}
-#drawer a.on{background:linear-gradient(120deg,#ff304d,#b91436);box-shadow:0 8px 24px #ff304d30}
-h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.025em}
-h2{font-size:25px;letter-spacing:.015em;margin:28px 0 13px}
-h3{font-family:"Barlow Condensed",sans-serif}
-.card,.spider-home-event,.owner-card,.owner-hero,.admin-login,details.sx,.hub-id{
- border:1px solid rgba(255,255,255,.09);border-radius:17px;
- background:linear-gradient(145deg,rgba(23,28,41,.92),rgba(12,15,23,.94));
- box-shadow:0 14px 38px rgba(0,0,0,.22)
-}
-.card{margin-bottom:12px;overflow:hidden}
-.card summary{padding:16px 18px}
-.card table{margin-bottom:16px}
-input,select,textarea{
- background:rgba(7,10,17,.82);border:1px solid rgba(255,255,255,.13);
- border-radius:11px;padding:13px 14px;color:#f5f7fb;transition:border-color .2s,box-shadow .2s
-}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,48,77,.12)}
-.f span{font-size:13px;font-weight:600;letter-spacing:.04em;color:#c0cada;margin:0 0 7px}
-button.b,.sx-grid button,.sx-ev{
- border:1px solid rgba(255,255,255,.13);border-radius:11px;
- background:linear-gradient(145deg,rgba(35,41,56,.96),rgba(17,21,31,.96));
- color:#f7f8fb;padding:12px 17px;font:700 14px Barlow,sans-serif;
- letter-spacing:.025em;cursor:pointer;transition:transform .18s,border-color .18s,filter .18s,box-shadow .18s
-}
-button.b:hover,.sx-grid button:hover,.sx-ev:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.32);filter:brightness(1.12)}
-button.b:active,.sx-grid button:active,.sx-ev:active{transform:translateY(0)}
-button.b.p,.sx-grid button.on{
- color:#fff;border-color:#ff304d;background:linear-gradient(135deg,#ff405b,#bd1539);
- box-shadow:0 8px 22px rgba(255,48,77,.2)
-}
-button.big{border-radius:15px;padding:19px;background:linear-gradient(120deg,#ff304d,#a90f32);box-shadow:0 12px 30px #ff304d26}
-button.big span{font-size:13px;margin-top:6px}
-button:disabled{cursor:not-allowed}
-.chip{border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.035);border-color:var(--line)}
-.chip.on{background:rgba(67,217,163,.1);color:var(--ok)}
-.muted{color:#9ca8ba}
-.admin-launcher{gap:12px}
-.admin-launcher button{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(145deg,#1c2231,#10141e);min-height:88px;padding:16px}
-.admin-launcher button.on{border-color:var(--ac);background:linear-gradient(145deg,rgba(255,48,77,.22),#111722);box-shadow:0 0 0 1px #ff304d inset,0 12px 30px #0005}
-.admin-launcher .admin-ico{border-radius:12px;background:rgba(255,48,77,.15)}
-.admin-login{padding:26px}
-.owner-hero{padding:24px;background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.18),transparent 50%),linear-gradient(135deg,#1b202e,#10131c)}
-.owner-card{padding:18px}
-.owner-note{border-radius:14px}
-.owner-grid{gap:14px}
-.owner-state{color:#ff9aa8!important}
-.spider-ticker{margin:0 -28px 24px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
-.spider-ticker-track{color:#dce3ef;letter-spacing:.18em}
-.spider-ticker-track span{color:var(--ac)}
-.spider-home-hero{
- min-height:390px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
- padding:clamp(28px,5vw,58px);text-align:left;border:1px solid rgba(255,80,104,.25);border-radius:25px;
- background:radial-gradient(ellipse at 85% 25%,rgba(255,48,77,.2),transparent 38%),linear-gradient(115deg,rgba(24,29,42,.98),rgba(10,13,21,.97) 72%);
- box-shadow:0 28px 80px rgba(0,0,0,.36);isolation:isolate
-}
-.spider-home-hero:after{content:"SPIDER";position:absolute;right:3%;bottom:-12%;z-index:-1;color:rgba(255,255,255,.025);font:700 clamp(110px,23vw,280px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.06em}
-.spider-home-hero:before{width:340px;height:340px;right:-95px;top:8%;border-color:rgba(255,90,112,.2);box-shadow:0 0 0 25px rgba(255,48,77,.035),0 0 0 55px rgba(255,48,77,.025),0 0 90px rgba(255,48,77,.1)}
-.spider-home-kicker{border-color:rgba(255,100,120,.45);background:rgba(255,48,77,.08);color:#ff9aa9;letter-spacing:.2em}
-.spider-home-title{font-size:clamp(64px,10vw,112px);line-height:.82;letter-spacing:-.025em;text-shadow:0 10px 50px #ff304d38;margin:22px 0 14px}
-.spider-home-sub{font-size:14px;letter-spacing:.28em;color:#ff9baa}
-.spider-home-copy{max-width:520px;margin:18px 0 25px;font-size:16px;line-height:1.7;color:#aeb8c8}
-.spider-home-actions{justify-content:flex-start;gap:12px}
-.spider-home-actions a,.spider-home-event>a{min-width:160px;padding:14px 19px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.07em}
-.spider-home-facts{gap:12px;margin:16px 0 30px}
-.spider-home-fact{padding:18px 12px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:linear-gradient(145deg,rgba(24,29,42,.9),rgba(13,16,25,.9));text-align:left}
-.spider-home-fact b{font-size:30px;color:#fff}
-.spider-home-fact small{font-size:11px;letter-spacing:.13em;color:#9ca8ba}
-.spider-home-section-title{font-size:22px;letter-spacing:.14em;margin:30px 0 14px}
-.spider-home-section-title:before{content:"";width:4px;height:19px;border-radius:3px;background:var(--ac)}
-.spider-home-section-title:after{background:linear-gradient(90deg,rgba(255,48,77,.4),transparent)}
-.spider-home-event{padding:22px}
-.spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.spider-home-links a{min-height:90px;padding:17px;border-radius:15px;background:linear-gradient(145deg,rgba(26,32,46,.95),rgba(12,16,25,.98));border-color:rgba(255,255,255,.09);transition:.2s}
-.spider-home-links a:hover{transform:translateY(-3px);border-color:rgba(255,48,77,.55);box-shadow:0 14px 30px #0005}
-.spider-home-links .ico{width:42px;height:42px;flex-basis:42px;border-radius:13px;background:rgba(255,48,77,.13)}
-.spider-home-links b{font-size:16px}
-.spider-home-links small{font-size:12px}
-details.sx>summary{font-size:24px}
-details.sx .sxb{padding:0 20px 20px}
-.sx-pill{border-color:rgba(255,198,109,.5);background:rgba(255,198,109,.08)}
-.sx-search input{border-color:rgba(255,48,77,.4)}
-.sx-h{font-size:28px}
-.hub-grid{gap:12px}
-.hub-tile{border-radius:15px;background:linear-gradient(145deg,#1b2231,#10141f);border-color:rgba(255,255,255,.09);padding:18px}
-.hub-tile b{color:#ff647b;font-size:25px}
-.hub-card{border-radius:16px}
-.hub-id{background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.2),transparent 55%),#111722}
-.cd{padding:22px;border-radius:17px}
-.cdl{color:#ff8193;letter-spacing:.24em}
-.cdc b{font-size:54px}
-.pt{color:#ff6077}
-.ptt{border-radius:8px}
-footer{padding:24px 0;color:#8995a8}
-a{color:#ff6c80}
-#dim{backdrop-filter:blur(4px)}
-@media(min-width:900px){
- main{padding-top:34px}
- .spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr))}
- .spider-home-facts{max-width:700px}
- .spider-home-fact{min-width:190px}
-}
-@media(max-width:700px){
- main{padding:20px 16px 90px}
- .bar{min-height:66px;padding:9px 16px}
- .bar b{font-size:18px;letter-spacing:.1em}
- .spider-home-nav{padding:0 16px!important;gap:6px}
- .spider-home-nav a{font-size:11px;letter-spacing:.06em;min-height:40px}
- .spider-ticker{margin:0 -16px 16px}
- .spider-home-hero{min-height:370px;padding:27px 22px;border-radius:19px}
- .spider-home-title{font-size:clamp(58px,15vw,82px)}
- .spider-home-copy{font-size:14px}
- .spider-home-facts{gap:7px;margin:12px 0 24px}
- .spider-home-fact{padding:13px 8px}
- .spider-home-fact b{font-size:23px}
- .spider-home-fact small{font-size:9px;letter-spacing:.04em}
- .spider-home-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .spider-home-links a{padding:12px;min-height:76px;gap:8px}
- .spider-home-links .ico{width:34px;height:34px;flex-basis:34px;font-size:16px}
- .spider-home-links b{font-size:14px}
- .spider-home-links small{font-size:10px}
- .owner-hero{padding:18px}
- .admin-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:390px){
- .bar b{font-size:15px}
- .bar .lg{padding:9px 12px;font-size:12px}
- .spider-home-nav a{font-size:10px}
- .spider-home-actions a{min-width:0;flex:1;padding:12px 9px;font-size:11px}
- .spider-home-links{grid-template-columns:1fr}
- .spider-home-links a{min-height:65px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
-}
-
+/* CAMP — campeonatos independentes dos x-treinos */
+.camp-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.camp-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.camp-actions .b{flex:0 0 auto}
+.camp-table-wrap{overflow-x:auto}.camp-table{width:100%;border-collapse:collapse;min-width:440px}.camp-table th,.camp-table td{padding:9px 7px;border-bottom:1px solid var(--ln);text-align:center;font-size:13px}.camp-table th:nth-child(2),.camp-table td:nth-child(2){text-align:left}.camp-table th{color:var(--muted);font-size:11px;text-transform:uppercase}.camp-top{color:#ffcf70;font-weight:800}.camp-day{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0}.camp-muted{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -370,9 +159,6 @@ a{color:#ff6c80}
 <span class="ph" style="--s:16px;--r:-2deg;left:26%;bottom:3.5%;animation-delay:-5s;animation-duration:6s">TREINE • EVOLUA • VENÇA</span>
 </div>
 <header class="bar"><button onclick="menu(1)" aria-label="Abrir menu"><i></i><i></i><i></i></button><b>SPIDER XTREINOS</b><a href="#entrar" id="lgin" class="lg">Entrar</a></header>
-<nav class="spider-home-nav" aria-label="Navegação principal" style="max-width:560px;margin:10px auto 0;padding:0 16px">
-<a href="#">INÍCIO</a><a href="#redes">REDES</a><a href="#camp">CAMP</a><a href="#admin">ADM</a>
-</nav>
 <div id="dim" onclick="menu(0)"></div>
 <div id="drawer"><div class="t">SPIDER XTREINOS</div><a href="#" id="m1" onclick="menu(0)">Início</a><a href="#camp" id="m7" onclick="menu(0)">Camp</a><a href="#redes" id="m5" onclick="menu(0)">Redes</a><a href="#admin" id="m6" class="sm" onclick="menu(0)">ADM / Organizador</a><div class="muted" style="padding:12px 14px 4px;border-top:1px solid var(--ln)">ACESSO RÁPIDO</div><a href="#times" id="m2" onclick="menu(0)">Times</a><a href="#meutime" id="m3" onclick="menu(0)">Meu time</a><a href="#perfil" id="m4" onclick="menu(0)">Perfil</a><a href="#estatisticas" onclick="menu(0)">Estatísticas ›</a><a href="#hub" onclick="menu(0)">SPIDER HUB ›</a><a href="#calls" onclick="menu(0)">Calls ›</a></div>
 <main id="app"><p class="muted">Carregando...</p></main>
@@ -418,7 +204,7 @@ let dform={team:'',type:'warning',points:'5',days:'7',reason:''};
 let f={n:'',w:'',p1:'',p2:'',p3:'',p4:'',s1:'',s2:''},lg={e:'',p:''},nf={n:'',d:'',o:'',c:''};
 const isAdm=()=>!!user&&(user.uid===MASTER_UID||ADMINS.includes(String(user.email||'').toLowerCase())||!!(organizerRoleCache&&organizerRoleCache.status==='active'&&['basic','principal'].includes(organizerRoleCache.role)));
 const isPrincipal=()=>!!user&&(user.uid===MASTER_UID||!!(organizerRoleCache&&organizerRoleCache.status==='active'&&organizerRoleCache.role==='principal'));
-const roleAllows=tab=>{if(!user)return false;if(user.uid===MASTER_UID||isPrincipal())return true;const p=organizerRoleCache?.permissions||'limited';const map={limited:['e'],events:['e'],teams:['t','m'],results:['q','k','z']};return (map[p]||map.limited).includes(tab)};
+const roleAllows=tab=>{if(!user)return false;if(tab==='c')return isAdm();if(user.uid===MASTER_UID||isPrincipal())return true;const p=organizerRoleCache?.permissions||'limited';const map={limited:['e'],events:['e'],teams:['t','m'],results:['q','k','z']};return (map[p]||map.limited).includes(tab)};
 const inAdmin=()=>location.hash==='#admin';
 const note=(t,c)=>{msg={t,c}};
 const noteHtml=()=>msg?`<p class="${msg.c}">${esc(msg.t)}</p>`:'';
@@ -426,6 +212,8 @@ const noteHtml=()=>msg?`<p class="${msg.c}">${esc(msg.t)}</p>`:'';
 /* ---------- dados ---------- */
 let unT=()=>{},unC=()=>{},evId=null;
 let evList=[],selId=null;
+let campList=[],campReady=false,campSelected=null,campBusy=false;
+const CAMP_PLACE=[12,9,8,7,6,5,4,3,2,1,0,0];
 const evStart=e=>e.startAt&&e.startAt.toMillis?e.startAt.toMillis():(e.createdAt&&e.createdAt.toMillis?e.createdAt.toMillis():0);
 /* x-treino mostrado por padrão: o que está em andamento ou por vir (preferindo o de inscrições abertas); se todos acabaram, o mais recente */
 function defaultEv(){
@@ -450,6 +238,14 @@ onSnapshot(query(collection(db,'events'),orderBy('createdAt','desc'),limit(8)),s
   evList=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));
   pickEv();render();lineLater(1200);
 },()=>{note('Não foi possível carregar o evento.','warn');render()});
+// Campeonatos próprios: coleção separada de events (x-treinos).
+onSnapshot(collection(db,'camps'),s=>{
+  campList=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));
+  campList.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  campReady=true;
+  if(!campSelected||!campList.some(c=>c.id===campSelected))campSelected=(campList.find(c=>c.status==='active')||campList[0]||{}).id||null;
+  render();
+},e=>{console.warn('Falha ao carregar campeonatos',e);campReady=true;render()});
 const hmLabel=e=>{const d=evDate(e);return d.getHours()+'h'+(d.getMinutes()?p2(d.getMinutes()):'')};
 const dayLbl=e=>{const d=evDate(e);return p2(d.getDate())+'/'+p2(d.getMonth()+1)};
 /* abas dos x-treinos: no site, os do mesmo dia; no painel, os 6 mais recentes */
@@ -1092,45 +888,15 @@ function waText(){
 function homeLanding(){
   const rs=ev?regState():'none',count=ev?conf().length:0;
   const status=rs==='open'?'INSCRIÇÕES ABERTAS':rs==='wait'?'INSCRIÇÕES EM BREVE':rs==='closed'?'INSCRIÇÕES ENCERRADAS':'SEM EVENTO ATIVO';
-  const ticker='100% GRATUITO ◆ SEGUNDA A QUINTA ◆ 12 VAGAS + 2 RESERVAS ◆ TREINE • EVOLUA • VENÇA ◆ RUMO AO TOP 1 ◆';
-  return `
-  <div class="spider-ticker" aria-label="${ticker}">
-    <div class="spider-ticker-track">${ticker}<span>✦</span>${ticker}<span>✦</span></div>
+  return `<section class="owner-hero" style="margin:8px 0 16px;text-align:center"><span class="tag">PLATAFORMA COMPETITIVA</span><h1 style="font-size:42px;margin:13px 0 6px">SPIDER XTREINOS</h1><p class="muted" style="font-size:16px">TREINE • EVOLUA • VENÇA</p><p class="muted">Acompanhe os x-treinos, confira os resultados e gerencie sua equipe.</p><a class="b p" href="#camp" style="margin-top:8px">ENTRAR NO CAMP ›</a></section>
+  <h2>MENU PRINCIPAL</h2><div class="sx-grid">
+   <button onclick="location.hash='#camp'"><span style="font-size:25px">🏆</span><br> CAMP <small class="muted">X-treinos e campeonatos</small></button>
+   <button onclick="location.hash='#redes'"><span style="font-size:25px">🌐</span><br> REDES <small class="muted">Comunidade e contatos</small></button>
+   <button onclick="location.hash='#admin'"><span style="font-size:25px">🛡️</span><br> ADM <small class="muted">Painel de organização</small></button>
+   <button onclick="location.hash='#estatisticas'"><span style="font-size:25px">📊</span><br> ESTATÍSTICAS <small class="muted">Rankings e recordes</small></button>
   </div>
-  <section class="spider-home-hero">
-    <span class="spider-home-kicker">PLATAFORMA COMPETITIVA FREE FIRE</span>
-    <h1 class="spider-home-title">SPIDER<br>XTREINOS</h1>
-    <div class="spider-home-sub">TREINE • EVOLUA • VENÇA</div>
-    <p class="spider-home-copy">Entre na competição, fortaleça sua equipe e prove seu nível. Acompanhe os x-treinos, os resultados e a caminhada rumo ao topo.</p>
-    <div class="spider-home-actions">
-      <a class="b p" href="#camp">ACESSAR CAMP ›</a>
-      <a class="b" href="#redes">NOSSAS REDES</a>
-    </div>
-  </section>
-  <div class="spider-home-facts">
-    <div class="spider-home-fact"><b>100%</b><small>GRATUITO</small></div>
-    <div class="spider-home-fact"><b>12 + 2</b><small>VAGAS E RESERVAS</small></div>
-    <div class="spider-home-fact"><b>TOP 1</b><small>OBJETIVO</small></div>
-  </div>
-  <div class="spider-home-section-title">CAMPEONATO ATUAL</div>
-  <section class="spider-home-event">
-    <div class="row" style="justify-content:space-between;margin-bottom:5px">
-      <b style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em">SPIDER • X-TREINOS</b>
-      <span class="chip ${rs==='open'?'on':''}">${status}</span>
-    </div>
-    ${ev?`<h2 style="margin:8px 0 4px">${esc(ev.name)}</h2><p class="muted" style="margin:0 0 10px">${esc(ev.when||'Data a confirmar')} · ${count}/12 vagas principais preenchidas</p>`:'<p class="muted" style="margin:8px 0 10px">Nenhum x-treino foi publicado ainda. Fique ligado nas próximas atualizações.</p>'}
-    <a class="b p" href="#camp">VER CAMPEONATO ›</a>
-  </section>
-  <div class="spider-home-section-title">EXPLORE A PLATAFORMA</div>
-  <div class="spider-home-links">
-    <a href="#camp"><span class="ico">🏆</span><span><b>Camp</b><small>X-treinos e inscrições</small></span></a>
-    <a href="#times"><span class="ico">👥</span><span><b>Times</b><small>Equipes participantes</small></span></a>
-    <a href="#estatisticas"><span class="ico">📊</span><span><b>Estatísticas</b><small>Rankings e recordes</small></span></a>
-    <a href="#hub"><span class="ico">🕷️</span><span><b>SPIDER HUB</b><small>Avisos e novidades</small></span></a>
-    <a href="#meutime"><span class="ico">⚔️</span><span><b>Meu time</b><small>Elenco e solicitações</small></span></a>
-    <a href="#perfil"><span class="ico">👤</span><span><b>Perfil</b><small>Sua conta de jogador</small></span></a>
-  </div>
-  <footer><p class="muted" style="letter-spacing:.12em">SPIDER XTREINOS · RUMO AO TOP 1</p></footer>`;
+  <section class="card" style="padding:15px;margin-top:16px"><div class="row" style="justify-content:space-between"><b>EVENTO ATUAL</b><span class="chip ${rs==='open'?'on':''}">${status}</span></div>${ev?`<h2 style="margin-top:8px">${esc(ev.name)}</h2><p class="muted">${esc(ev.when||'Data a confirmar')} · ${count}/12 vagas principais preenchidas</p>`:'<p class="muted">Ainda não há x-treino publicado. Volte em breve.</p>'}<a class="b p" href="#camp">Ver detalhes do camp ›</a></section>
+  <div class="hub-grid"><a class="hub-tile" href="#times"><b>👥 Times</b><small>Consulte equipes inscritas</small></a><a class="hub-tile" href="#meutime"><b>⚔️ Meu time</b><small>Gerencie seu elenco</small></a><a class="hub-tile" href="#hub"><b>🕷️ SPIDER HUB</b><small>Ferramentas e novidades</small></a><a class="hub-tile" href="#perfil"><b>👤 Perfil</b><small>Sua conta de jogador</small></a></div>`;
 }
 
 /* ---------- visão pública ---------- */
@@ -1250,10 +1016,75 @@ function statsPublicView(){
   return h;
 }
 const statsBtn=()=>'<a class="card rede" href="#estatisticas" style="margin:12px 0"><span class="nm">Estatísticas<span class="sub">Rankings, recordes, times e jogadores</span></span><span class="go">›</span></a>';
+function campEsc(v){return esc(String(v??''))}
+function campGet(){return campList.find(c=>c.id===campSelected)||campList.find(c=>c.status==='active')||campList[0]||null}
+function campLog(c,action){const h=[...(c.history||[])];h.unshift({action,by:'Organizador',at:Date.now()});return h.slice(0,80)}
+async function campSave(c,action){
+  if(!isAdm())return note('Acesso não autorizado.','warn'),render();
+  campBusy=true;render();
+  try{const payload={...c,history:campLog(c,action),updatedAt:serverTimestamp(),updatedBy:'Organizador'};delete payload.id;
+    await setDoc(doc(db,'camps',c.id),payload,{merge:true});campSelected=c.id;note('Campeonato salvo.','ok');
+  }catch(e){console.error(e);note('Não foi possível salvar o campeonato. Confira as regras da coleção camps no Firestore.','warn')}
+  campBusy=false;render();
+}
+async function campCreate(){
+  if(!isAdm())return;
+  const name=prompt('Nome do campeonato:');if(!name||!name.trim())return;
+  const id='camp_'+Date.now().toString(36);
+  const c={id,name:name.trim().slice(0,70),status:'draft',teams:[],days:[],bonuses:[],scoring:CAMP_PLACE,createdAt:serverTimestamp(),history:[]};
+  await campSave(c,'Criou o campeonato '+c.name);
+}
+async function campRename(){const c=campGet();if(!c)return;const name=prompt('Novo nome do campeonato:',c.name||'');if(!name||!name.trim())return;await campSave({...c,name:name.trim().slice(0,70)},'Alterou o nome do campeonato')}
+async function campStatus(){const c=campGet();if(!c)return;const opts=['draft','active','finished'];const label={draft:'Rascunho',active:'Ativo',finished:'Encerrado'};const next=prompt('Digite: draft (rascunho), active (ativo) ou finished (encerrado)',c.status||'draft');if(!opts.includes(next||''))return note('Status inválido.','warn'),render();if(next==='active'){const other=campList.find(x=>x.id!==c.id&&x.status==='active');if(other&&!confirm('Já existe outro campeonato ativo. Deseja ativar este também?'))return;}await campSave({...c,status:next},'Mudou status para '+label[next])}
+async function campAddTeam(){const c=campGet();if(!c)return;const name=prompt('Nome do time:');if(!name||!name.trim())return;const teams=[...(c.teams||[])];if(teams.some(t=>t.name.toLowerCase()===name.trim().toLowerCase()))return note('Esse time já está cadastrado.','warn'),render();teams.push({id:'t_'+Date.now().toString(36),name:name.trim().slice(0,45)});await campSave({...c,teams},'Adicionou time '+name.trim())}
+async function campRemoveTeam(id){const c=campGet();if(!c||!confirm('Remover este time do campeonato? Os resultados já lançados serão mantidos no histórico, mas não entrarão mais na tabela.'))return;const t=(c.teams||[]).find(x=>x.id===id);await campSave({...c,teams:c.teams.filter(x=>x.id!==id),bonuses:(c.bonuses||[]).filter(x=>x.teamId!==id)},'Removeu time '+(t?.name||id))}
+async function campAddDay(){const c=campGet();if(!c)return;const name=prompt('Nome do dia/fase (ex.: Dia 1, Semifinal):','Dia '+((c.days||[]).length+1));if(!name||!name.trim())return;const days=[...(c.days||[]),{id:'d_'+Date.now().toString(36),name:name.trim().slice(0,50),date:'',rounds:[]}];await campSave({...c,days},'Adicionou '+name.trim())}
+async function campDeleteDay(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!c||!d||!confirm('Excluir '+d.name+' e todos os resultados deste dia?'))return;await campSave({...c,days:c.days.filter(x=>x.id!==dayId)},'Excluiu '+d.name)}
+async function campDeleteRound(dayId,roundId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId),r=d?.rounds?.find(x=>x.id===roundId);if(!c||!r||!confirm('Excluir '+r.name+' e seus resultados?'))return;const days=c.days.map(x=>x.id===dayId?{...x,rounds:x.rounds.filter(y=>y.id!==roundId)}:x);await campSave({...c,days},'Excluiu '+r.name)}
+async function campSetScoring(){const c=campGet();if(!c)return;const current=(c.scoring?.places||CAMP_PLACE).join(',');const raw=prompt('Pontos por colocação (1º até 12º), separados por vírgula:',current);if(raw===null)return;const places=raw.split(',').map(x=>Number(x.trim()));if(places.length!==12||places.some(x=>!Number.isInteger(x)||x<0||x>999))return note('Informe exatamente 12 números inteiros de 0 a 999.','warn'),render();const per=prompt('Pontos por abate:',String(c.scoring?.perKill??1));if(per===null)return;const perKill=Number(per);if(!Number.isInteger(perKill)||perKill<0||perKill>99)return note('Pontos por abate inválidos.','warn'),render();await campSave({...c,scoring:{places,perKill}},'Atualizou a pontuação do campeonato')}
+async function campDayDate(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!d)return;const date=prompt('Data do dia (ex.: 20/12/2026):',d.date||'');if(date===null)return;const days=c.days.map(x=>x.id===dayId?{...x,date}:x);await campSave({...c,days},'Atualizou data de '+d.name)}
+async function campAddRound(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!d)return;const name=prompt('Nome da queda/rodada:', 'Queda '+(d.rounds.length+1));if(!name||!name.trim())return;const days=c.days.map(x=>x.id===dayId?{...x,rounds:[...x.rounds,{id:'r_'+Date.now().toString(36),name:name.trim(),results:{}}]}:x);await campSave({...c,days},'Adicionou '+name.trim()+' em '+d.name)}
+async function campResult(dayId,roundId,teamId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId),r=d?.rounds?.find(x=>x.id===roundId),t=c?.teams?.find(x=>x.id===teamId);if(!c||!r||!t)return;const old=r.results?.[teamId]||{};const place=prompt('Colocação do '+t.name+' (1 a 12; deixe vazio se não participou):',old.place??'');if(place===null)return;const p=place.trim()===''?null:parseInt(place,10);if(p!==null&&(!Number.isInteger(p)||p<1||p>12))return note('Colocação deve ser de 1 a 12.','warn'),render();const kills=prompt('Abates do '+t.name+':',old.kills??0);if(kills===null)return;const k=parseInt(kills,10);if(!Number.isInteger(k)||k<0||k>999)return note('Quantidade de abates inválida.','warn'),render();const days=c.days.map(x=>x.id!==dayId?x:{...x,rounds:x.rounds.map(y=>y.id!==roundId?y:{...y,results:{...(y.results||{}),[teamId]:{place:p,kills:k}}})});await campSave({...c,days},'Lançou resultado de '+t.name+' em '+r.name)}
+async function campBonus(){const c=campGet();if(!c)return;if(!c.teams?.length)return note('Cadastre os times primeiro.','warn'),render();const topRaw=prompt('Qual posição TOP receberá bônus? (1, 2, 3...)');if(topRaw===null)return;const top=parseInt(topRaw,10);if(!Number.isInteger(top)||top<1||top>100)return note('TOP inválido.','warn'),render();const list=c.teams.map((t,i)=>`${i+1}. ${t.name}`).join('\n');const n=prompt('Qual time ficará no TOP '+top+'? Digite o número:\n'+list);if(n===null)return;const idx=parseInt(n,10)-1,t=c.teams[idx];if(!t)return note('Time inválido.','warn'),render();const pts=prompt('Quantos pontos extras esse time começa na FINAL?',String((c.bonuses||[]).find(b=>b.teamId===t.id)?.points||0));if(pts===null)return;const points=parseInt(pts,10);if(!Number.isInteger(points)||points<0||points>999)return note('Bônus inválido. Use de 0 a 999.','warn'),render();const bonuses=[...(c.bonuses||[]).filter(b=>b.teamId!==t.id&&b.top!==top),{teamId:t.id,teamName:t.name,top,points}];await campSave({...c,bonuses},'Definiu bônus de '+points+' pontos para TOP '+top+' ('+t.name+')')}
+async function campRemoveBonus(teamId){const c=campGet(),b=c?.bonuses?.find(x=>x.teamId===teamId);if(!c||!b)return;await campSave({...c,bonuses:c.bonuses.filter(x=>x.teamId!==teamId)},'Removeu bônus de '+b.teamName)}
+function campTotals(c){const places=c.scoring?.places||CAMP_PLACE,perKill=c.scoring?.perKill??1;const rows=(c.teams||[]).map(t=>{let base=0,kills=0,played=0;for(const d of c.days||[])for(const r of d.rounds||[]){const v=r.results?.[t.id];if(v&&v.place){played++;base+=(places[v.place-1]||0)+(v.kills||0)*perKill;kills+=v.kills||0}}const bonus=(c.bonuses||[]).find(b=>b.teamId===t.id)?.points||0;return {...t,base,kills,played,bonus,final:base+bonus}});return rows.sort((a,b)=>b.base-a.base||b.kills-a.kills||a.name.localeCompare(b.name,'pt-BR'))}
+function campTable(rows,final=false){if(!rows.length)return '<p class="camp-muted">Ainda não há times/resultados cadastrados.</p>';return `<div class="camp-table-wrap"><table class="camp-table"><thead><tr><th>#</th><th>Time</th><th>Pts</th><th>Abates</th><th>Jogos</th>${final?'<th>Bônus</th><th>Final</th>':''}</tr></thead><tbody>${rows.map((t,i)=>`<tr><td>${i+1}</td><td><b>${campEsc(t.name)}</b></td><td><b>${t.base}</b></td><td>${t.kills}</td><td>${t.played}</td>${final?`<td class="camp-top">+${t.bonus}</td><td><b>${t.final}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function campPublicHtml(){
+ const publicCamps=campList.filter(x=>x.status!=='draft'),c=publicCamps.find(x=>x.id===campSelected)||publicCamps.find(x=>x.status==='active')||publicCamps[0]||null;
+ let h='<section class="camp-panel"><span class="tag">🏆 CAMPEONATOS SPIDER</span><h2 style="margin:8px 0">Central de Campeonatos</h2><p class="muted">Campeonatos oficiais, tabelas, bônus de classificação e resultados por dia. Esta área é independente dos X-TREINOS.</p>';
+ if(!campReady)h+='<p class="camp-muted">Carregando campeonatos...</p>';
+ else if(!publicCamps.length)h+='<p class="camp-muted">Nenhum campeonato publicado ainda.</p>';
+ else {h+='<div class="camp-actions">'+publicCamps.map(x=>`<button class="b ${x.id===c?.id?'p':''}" onclick="campSelect('${x.id}')">${campEsc(x.name)}</button>`).join('')+'</div>';if(c){const rows=campTotals(c);h+=`<div class="row" style="justify-content:space-between"><h3>${campEsc(c.name)}</h3><span class="chip ${c.status==='active'?'on':''}">${c.status==='active'?'AO VIVO':c.status==='finished'?'ENCERRADO':'EM BREVE'}</span></div>`;
+ h+='<h3>Classificação geral</h3>'+campTable(rows,false)+'<h3 style="margin-top:18px">Classificação para a final</h3><p class="camp-muted">O bônus é somado somente na pontuação de entrada da final.</p>'+campTable(rows.slice().sort((a,b)=>b.final-a.final||b.kills-a.kills),true);
+ for(const d of c.days||[]){h+=`<div class="camp-day"><b>${campEsc(d.name)}</b> <span class="camp-muted">${campEsc(d.date||'Data a definir')}</span>`;for(const r of d.rounds||[]){const results=(c.teams||[]).map(t=>{const v=r.results?.[t.id]||{};return {...t,place:v.place||null,kills:v.kills||0,pts:v.place?((c.scoring?.places||CAMP_PLACE)[v.place-1]||0)+(v.kills||0)*(c.scoring?.perKill??1):0}}).filter(t=>t.place).sort((a,b)=>a.place-b.place);h+=`<h4>${campEsc(r.name)}</h4><div class="camp-table-wrap"><table class="camp-table"><tr><th>Pos.</th><th>Time</th><th>Pts</th><th>Abates</th></tr>${results.map(t=>`<tr><td>${t.place}º</td><td>${campEsc(t.name)}</td><td>${t.pts}</td><td>${t.kills}</td></tr>`).join('')}</table></div>`}h+='</div>'}
+ }}h+='</section>';return h;
+}
+function campSelect(id){campSelected=id;render()}
+function campAdminView(){
+ const c=campGet();let h='<section class="camp-panel"><span class="tag">GESTÃO DE CAMPEONATOS</span><h2 style="margin:8px 0">Painel CAMP</h2><p class="muted">Crie campeonatos independentes dos X-TREINOS. Cada campeonato tem times, dias, quedas, resultados e bônus próprios.</p><div class="camp-actions"><button class="b p" onclick="campCreate()">+ Criar campeonato</button>';
+ if(c)h+=`<button class="b" onclick="campRename()">Renomear</button><button class="b" onclick="campStatus()">Status</button>`;
+ h+='</div>';
+ if(!campList.length)h+='<p class="camp-muted">Crie o primeiro campeonato para começar.</p>';
+ else {h+='<label class="f"><span>Selecionar campeonato</span><select onchange="campSelect(this.value)">'+campList.map(x=>`<option value="${x.id}" ${x.id===c?.id?'selected':''}>${campEsc(x.name)} — ${x.status==='active'?'Ativo':x.status==='finished'?'Encerrado':'Rascunho'}</option>`).join('')+'</select></label>';
+ if(c){const rows=campTotals(c);h+=`<h3>${campEsc(c.name)}</h3><p class="camp-muted">${(c.teams||[]).length} times · ${(c.days||[]).length} dias/fases · status: ${campEsc(c.status)}</p><h3>Times participantes</h3><div class="camp-actions"><button class="b" onclick="campAddTeam()">+ Adicionar time</button></div>`;
+ h+=(c.teams||[]).map(t=>`<div class="row" style="padding:6px 0"><span class="grow">${campEsc(t.name)}</span><button class="b" onclick="campRemoveTeam('${t.id}')">Remover</button></div>`).join('')||'<p class="camp-muted">Nenhum time cadastrado.</p>';
+ h+='<h3 style="margin-top:18px">Dias e quedas</h3><div class="camp-actions"><button class="b p" onclick="campAddDay()">+ Adicionar dia/fase</button><button class="b" onclick="campSetScoring()">⚙ Pontuação</button></div>';
+ for(const d of c.days||[]){h+=`<div class="camp-day"><div class="row"><b class="grow">${campEsc(d.name)}</b><button class="b" onclick="campDayDate('${d.id}')">Data</button><button class="b" onclick="campAddRound('${d.id}')">+ Queda</button><button class="b" onclick="campDeleteDay('${d.id}')">Excluir dia</button></div>`;
+ for(const r of d.rounds||[]){h+=`<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--ln)"><b>${campEsc(r.name)}</b> <button class="b" onclick="campDeleteRound('${d.id}','${r.id}')">Excluir queda</button><div class="camp-muted">Lançar/editar resultado por time:</div>`+(c.teams||[]).map(t=>{const v=r.results?.[t.id]||{};return `<div class="row" style="margin-top:6px"><span class="grow">${campEsc(t.name)} <small class="camp-muted">${v.place?v.place+'º · '+(v.kills||0)+' abates':'Sem resultado'}</small></span><button class="b" onclick="campResult('${d.id}','${r.id}','${t.id}')">Lançar</button></div>`}).join('')+'</div>'}
+ h+='</div>'}
+ h+='<h3 style="margin-top:18px">Bônus para a final</h3><p class="camp-muted">Escolha o TOP/time e defina quantos pontos extras ele recebe para começar a final.</p><div class="camp-actions"><button class="b p" onclick="campBonus()">+ Definir bônus de TOP</button></div>';
+ h+=(c.bonuses||[]).map(b=>`<div class="row"><span class="grow">TOP ${b.top} · ${campEsc(b.teamName)}</span><b class="camp-top">+${b.points} pts</b><button class="b" onclick="campRemoveBonus('${b.teamId}')">Remover</button></div>`).join('')||'<p class="camp-muted">Nenhum bônus configurado.</p>';
+ h+='<h3 style="margin-top:18px">Prévia da tabela</h3>'+campTable(rows.slice().sort((a,b)=>b.final-a.final||b.kills-a.kills),true);
+ h+='<h3 style="margin-top:18px">Histórico de alterações</h3>'+(c.history||[]).slice(0,12).map(x=>`<div class="camp-muted">${campEsc(x.action)} · ${campEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</div>`).join('')||'<p class="camp-muted">Nenhuma alteração registrada.</p>';
+ }}
+ h+=campBusy?'<p class="camp-muted">Salvando...</p>':'';h+=noteHtml()+'</section>';return h;
+}
+
 function pubView(){
-  if(!ev)return '<h1>SPIDER XTREINOS</h1><p class="muted">Nenhum x-treino marcado no momento.</p>'+statsBtn()+'<a class="card rede" href="#hub"><span class="nm">SPIDER HUB<span class="sub">Notificações, SPIDER ID, Awards e mais</span></span><span class="go">›</span></a>';
+  const campBlock=campPublicHtml();
+  if(!ev)return campBlock+'<h1>SPIDER XTREINOS</h1><p class="muted">Nenhum x-treino marcado no momento.</p>'+statsBtn()+'<a class="card rede" href="#hub"><span class="nm">SPIDER HUB<span class="sub">Notificações, SPIDER ID, Awards e mais</span></span><span class="go">›</span></a>';
   const rs=regState(),open=rs==='open',n=conf().length;
-  return `${evTabs()}<h1>${esc(ev.name)}</h1><p class="muted">${esc(ev.when||'')}</p>
+  return campBlock+`${evTabs()}<h1>${esc(ev.name)}</h1><p class="muted">${esc(ev.when||'')}</p>
 <div class="row"><span class="chip ${open?'on':''}">${rs==='wait'?'Inscrições em breve':open?'Inscrições abertas':'Inscrições encerradas'}</span><span class="chip">${n>=12?'Vagas esgotadas':n+'/12 vagas'}</span>${res().length?`<span class="chip">${res().length} reserva${res().length>1?'s':''}</span>`:''}</div>${cdOpenHtml()}${open&&tsMs(ev.closesAt)!==null?'<p class="muted" style="margin:0 0 8px">Inscrições fecham: '+esc(fmtWhen(new Date(tsMs(ev.closesAt))))+'.</p>':''}${countdownHtml()}${roomCard()}`
   +statsBtn()+'<a class="card rede" href="#hub"><span class="nm">SPIDER HUB<span class="sub">Notificações, SPIDER ID, Awards, Champions e mais</span></span><span class="go">›</span></a>'+nav([['i','Inscrição'],['t','Times'],['r','Ranking'],['k','Abates'],['d','Calls'],['g','Regras']],tab,'gt')
   +(tab==='i'?inscHtml():tab==='t'?teamsHtml():tab==='r'?rankHtml():tab==='k'?fragsHtml():tab==='d'?sorteioHtml():regrasHtml());
@@ -1372,10 +1203,11 @@ function adminView(){
   if(adminReauthRequired||!user)return loginHtml(at==='principal'?'Acesso do Organizador Principal':'Área do organizador');
   if(at==='principal')return isPrincipal()?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está ativo. A Central OWNER continua exclusiva do proprietário.</p></div><button class="b p" onclick="ga(\'e\')">Abrir ferramentas de organização</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1>Organizador Principal</h1><p class="muted">Esta conta não possui autorização de organizador principal.</p></div></div>'; 
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
+  if(at==='c')return campAdminView()+'<div class="row" style="margin-top:18px"><button class="b" onclick="logout()">Sair</button></div>';
   if(at==='maintenance')return user.uid===MASTER_UID?ownerMaintenanceView():'<p class="warn">Acesso não autorizado.</p>';
   if(at!=='owner'&&!roleAllows(at)&&at!=='principal'){at='e';}
   if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>';
-  const allAdminTabs=[['e','Evento'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
+  const allAdminTabs=[['e','Evento'],['c','🏆 CAMP'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
   let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel ADM / Organizador</h1><p class="muted" style="margin:0">Gerencie eventos, equipes, resultados e todas as ferramentas da plataforma.</p></div>'+adminNav(adminTabs,at)+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
@@ -1490,12 +1322,12 @@ Object.assign(window,{
       if(section==='all'){
         const start=$('maintAllStart')?.value||'',end=$('maintAllEnd')?.value||'';
         if(start&&end&&inputToMs(end)<=inputToMs(start))throw new Error('A data de encerramento precisa ser depois do início.');
-        await setDoc(doc(db,'config','siteMaintenance'),{...current,enabled:!!$('maintAllEnabled')?.checked,startAt:start?Timestamp.fromDate(new Date(start)):null,endAt:end?Timestamp.fromDate(new Date(end)):null,message:$('maintAllMessage')?.value.trim()||'Estamos realizando uma manutenção. Voltaremos em breve.',updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});
+        await setDoc(doc(db,'config','siteMaintenance'),{...current,enabled:!!$('maintAllEnabled')?.checked,startAt:start?Timestamp.fromDate(new Date(start)):null,endAt:end?Timestamp.fromDate(new Date(end)):null,message:$('maintAllMessage')?.value.trim()||'Estamos realizando uma manutenção. Voltaremos em breve.',updatedAt:serverTimestamp(),updatedBy:'Organizador'},{merge:true});
       }else{
         const enabled=$(`mt_${section}_enabled`)?.checked||false,start=$(`mt_${section}_start`)?.value||'',end=$(`mt_${section}_end`)?.value||'';
         if(start&&end&&inputToMs(end)<=inputToMs(start))throw new Error('A data de encerramento precisa ser depois do início.');
         const tabs={...(current.tabs||{}),[section]:{enabled,startAt:start?Timestamp.fromDate(new Date(start)):null,endAt:end?Timestamp.fromDate(new Date(end)):null,message:$(`mt_${section}_message`)?.value.trim()||'Esta área está temporariamente em manutenção. Volte em breve.'}};
-        await setDoc(doc(db,'config','siteMaintenance'),{tabs,updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});
+        await setDoc(doc(db,'config','siteMaintenance'),{tabs,updatedAt:serverTimestamp(),updatedBy:'Organizador'},{merge:true});
       }
       note('Configuração de manutenção salva.','ok');
     }catch(e){console.error(e);note(e.message||'Não foi possível salvar. Confira as regras do Firestore.','warn')}
