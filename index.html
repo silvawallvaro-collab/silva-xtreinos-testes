@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPIDER XTREINOS</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#09090d">
+<meta name="theme-color" content="#080a10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPIDER XTREINOS">
@@ -173,6 +173,191 @@ details.sx .sxb{padding:0 20px 16px}
 .spider-home-event{padding:14px;border:1px solid var(--ln);border-radius:13px;background:var(--sf)}
 @media(max-width:360px){.spider-home-nav a{font-size:12px}.spider-home-facts{gap:5px}.spider-home-fact b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.spider-ticker-track{animation:none}}
+
+
+/* =========================================================
+   SPIDER XTREINOS — REDESIGN 2026 / NOVA IDENTIDADE VISUAL
+   Camada visual independente: preserva o motor e os IDs.
+   ========================================================= */
+:root{
+ --sf:rgba(15,18,27,.88);--tx:#f5f7fb;--mu:#9ca8ba;
+ --ac:#ff304d;--acx:#fff;--ln:rgba(255,65,91,.24);
+ --ok:#43d9a3;--er:#ff647c;--panel:rgba(16,20,30,.82);
+ --line:rgba(255,255,255,.085);--gold:#ffc66d;
+ color-scheme:dark
+}
+html{background:#07090e;scroll-behavior:smooth}
+body{
+ min-height:100vh;color:var(--tx);
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(255,35,67,.19),transparent 32%),
+  radial-gradient(ellipse at 88% 24%,rgba(93,43,79,.15),transparent 30%),
+  linear-gradient(135deg,#080a10 0%,#0d1019 48%,#08090f 100%);
+ font-family:Barlow,system-ui,sans-serif
+}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+ background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+#bg{position:fixed;inset:0;opacity:.42}
+#bg .moon{width:330px;height:330px;top:80px;left:auto;right:-150px;opacity:.16;box-shadow:inset 40px -12px 0 #ff405c,0 0 100px rgba(255,48,77,.2)}
+#bg .bgname{font-size:clamp(100px,25vw,260px);color:rgba(255,48,77,.045);filter:blur(1px);font-style:italic;letter-spacing:-.04em}
+#bg .ph{opacity:.25!important;color:#ff8294}
+main{width:min(1180px,100%);max-width:1180px;margin:0 auto;padding:30px 28px 100px}
+.bar{
+ position:sticky;top:0;z-index:50;min-height:76px;padding:12px max(24px,calc((100vw - 1180px)/2));
+ background:rgba(7,9,15,.84);border-bottom:1px solid rgba(255,255,255,.09);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+.bar button{width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045)}
+.bar button i{background:#fff;width:19px;height:2px}
+.bar b{font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.17em;color:#fff}
+.bar b:before{content:"✦";color:var(--ac);margin-right:10px}
+.bar .lg{margin-left:auto;padding:11px 20px;border:1px solid rgba(255,48,77,.6);background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 24px rgba(255,48,77,.2);font-weight:700}
+.spider-home-nav{
+ width:min(1180px,100%)!important;max-width:1180px!important;margin:16px auto 0!important;padding:0 28px!important;
+ display:flex;gap:9px;position:relative;z-index:2
+}
+.spider-home-nav a{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:rgba(18,22,32,.76);font:700 13px Barlow,sans-serif;letter-spacing:.13em;transition:.2s}
+.spider-home-nav a:hover{transform:translateY(-2px);border-color:var(--ac);background:rgba(255,48,77,.12)}
+.spider-home-nav a:first-child{background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 22px rgba(255,48,77,.18)}
+#drawer{background:rgba(9,12,19,.97);border-right:1px solid rgba(255,48,77,.35);box-shadow:25px 0 80px #0009;backdrop-filter:blur(20px)}
+#drawer .t{font-size:22px;padding:12px 14px 22px}
+#drawer a{border:1px solid transparent;border-radius:12px;font-size:15px;transition:.18s}
+#drawer a:hover{background:rgba(255,255,255,.06);border-color:var(--line)}
+#drawer a.on{background:linear-gradient(120deg,#ff304d,#b91436);box-shadow:0 8px 24px #ff304d30}
+h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.025em}
+h2{font-size:25px;letter-spacing:.015em;margin:28px 0 13px}
+h3{font-family:"Barlow Condensed",sans-serif}
+.card,.spider-home-event,.owner-card,.owner-hero,.admin-login,details.sx,.hub-id{
+ border:1px solid rgba(255,255,255,.09);border-radius:17px;
+ background:linear-gradient(145deg,rgba(23,28,41,.92),rgba(12,15,23,.94));
+ box-shadow:0 14px 38px rgba(0,0,0,.22)
+}
+.card{margin-bottom:12px;overflow:hidden}
+.card summary{padding:16px 18px}
+.card table{margin-bottom:16px}
+input,select,textarea{
+ background:rgba(7,10,17,.82);border:1px solid rgba(255,255,255,.13);
+ border-radius:11px;padding:13px 14px;color:#f5f7fb;transition:border-color .2s,box-shadow .2s
+}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,48,77,.12)}
+.f span{font-size:13px;font-weight:600;letter-spacing:.04em;color:#c0cada;margin:0 0 7px}
+button.b,.sx-grid button,.sx-ev{
+ border:1px solid rgba(255,255,255,.13);border-radius:11px;
+ background:linear-gradient(145deg,rgba(35,41,56,.96),rgba(17,21,31,.96));
+ color:#f7f8fb;padding:12px 17px;font:700 14px Barlow,sans-serif;
+ letter-spacing:.025em;cursor:pointer;transition:transform .18s,border-color .18s,filter .18s,box-shadow .18s
+}
+button.b:hover,.sx-grid button:hover,.sx-ev:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.32);filter:brightness(1.12)}
+button.b:active,.sx-grid button:active,.sx-ev:active{transform:translateY(0)}
+button.b.p,.sx-grid button.on{
+ color:#fff;border-color:#ff304d;background:linear-gradient(135deg,#ff405b,#bd1539);
+ box-shadow:0 8px 22px rgba(255,48,77,.2)
+}
+button.big{border-radius:15px;padding:19px;background:linear-gradient(120deg,#ff304d,#a90f32);box-shadow:0 12px 30px #ff304d26}
+button.big span{font-size:13px;margin-top:6px}
+button:disabled{cursor:not-allowed}
+.chip{border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.035);border-color:var(--line)}
+.chip.on{background:rgba(67,217,163,.1);color:var(--ok)}
+.muted{color:#9ca8ba}
+.admin-launcher{gap:12px}
+.admin-launcher button{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(145deg,#1c2231,#10141e);min-height:88px;padding:16px}
+.admin-launcher button.on{border-color:var(--ac);background:linear-gradient(145deg,rgba(255,48,77,.22),#111722);box-shadow:0 0 0 1px #ff304d inset,0 12px 30px #0005}
+.admin-launcher .admin-ico{border-radius:12px;background:rgba(255,48,77,.15)}
+.admin-login{padding:26px}
+.owner-hero{padding:24px;background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.18),transparent 50%),linear-gradient(135deg,#1b202e,#10131c)}
+.owner-card{padding:18px}
+.owner-note{border-radius:14px}
+.owner-grid{gap:14px}
+.owner-state{color:#ff9aa8!important}
+.spider-ticker{margin:0 -28px 24px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+.spider-ticker-track{color:#dce3ef;letter-spacing:.18em}
+.spider-ticker-track span{color:var(--ac)}
+.spider-home-hero{
+ min-height:390px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ padding:clamp(28px,5vw,58px);text-align:left;border:1px solid rgba(255,80,104,.25);border-radius:25px;
+ background:radial-gradient(ellipse at 85% 25%,rgba(255,48,77,.2),transparent 38%),linear-gradient(115deg,rgba(24,29,42,.98),rgba(10,13,21,.97) 72%);
+ box-shadow:0 28px 80px rgba(0,0,0,.36);isolation:isolate
+}
+.spider-home-hero:after{content:"SPIDER";position:absolute;right:3%;bottom:-12%;z-index:-1;color:rgba(255,255,255,.025);font:700 clamp(110px,23vw,280px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.06em}
+.spider-home-hero:before{width:340px;height:340px;right:-95px;top:8%;border-color:rgba(255,90,112,.2);box-shadow:0 0 0 25px rgba(255,48,77,.035),0 0 0 55px rgba(255,48,77,.025),0 0 90px rgba(255,48,77,.1)}
+.spider-home-kicker{border-color:rgba(255,100,120,.45);background:rgba(255,48,77,.08);color:#ff9aa9;letter-spacing:.2em}
+.spider-home-title{font-size:clamp(64px,10vw,112px);line-height:.82;letter-spacing:-.025em;text-shadow:0 10px 50px #ff304d38;margin:22px 0 14px}
+.spider-home-sub{font-size:14px;letter-spacing:.28em;color:#ff9baa}
+.spider-home-copy{max-width:520px;margin:18px 0 25px;font-size:16px;line-height:1.7;color:#aeb8c8}
+.spider-home-actions{justify-content:flex-start;gap:12px}
+.spider-home-actions a,.spider-home-event>a{min-width:160px;padding:14px 19px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.07em}
+.spider-home-facts{gap:12px;margin:16px 0 30px}
+.spider-home-fact{padding:18px 12px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:linear-gradient(145deg,rgba(24,29,42,.9),rgba(13,16,25,.9));text-align:left}
+.spider-home-fact b{font-size:30px;color:#fff}
+.spider-home-fact small{font-size:11px;letter-spacing:.13em;color:#9ca8ba}
+.spider-home-section-title{font-size:22px;letter-spacing:.14em;margin:30px 0 14px}
+.spider-home-section-title:before{content:"";width:4px;height:19px;border-radius:3px;background:var(--ac)}
+.spider-home-section-title:after{background:linear-gradient(90deg,rgba(255,48,77,.4),transparent)}
+.spider-home-event{padding:22px}
+.spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.spider-home-links a{min-height:90px;padding:17px;border-radius:15px;background:linear-gradient(145deg,rgba(26,32,46,.95),rgba(12,16,25,.98));border-color:rgba(255,255,255,.09);transition:.2s}
+.spider-home-links a:hover{transform:translateY(-3px);border-color:rgba(255,48,77,.55);box-shadow:0 14px 30px #0005}
+.spider-home-links .ico{width:42px;height:42px;flex-basis:42px;border-radius:13px;background:rgba(255,48,77,.13)}
+.spider-home-links b{font-size:16px}
+.spider-home-links small{font-size:12px}
+details.sx>summary{font-size:24px}
+details.sx .sxb{padding:0 20px 20px}
+.sx-pill{border-color:rgba(255,198,109,.5);background:rgba(255,198,109,.08)}
+.sx-search input{border-color:rgba(255,48,77,.4)}
+.sx-h{font-size:28px}
+.hub-grid{gap:12px}
+.hub-tile{border-radius:15px;background:linear-gradient(145deg,#1b2231,#10141f);border-color:rgba(255,255,255,.09);padding:18px}
+.hub-tile b{color:#ff647b;font-size:25px}
+.hub-card{border-radius:16px}
+.hub-id{background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.2),transparent 55%),#111722}
+.cd{padding:22px;border-radius:17px}
+.cdl{color:#ff8193;letter-spacing:.24em}
+.cdc b{font-size:54px}
+.pt{color:#ff6077}
+.ptt{border-radius:8px}
+footer{padding:24px 0;color:#8995a8}
+a{color:#ff6c80}
+#dim{backdrop-filter:blur(4px)}
+@media(min-width:900px){
+ main{padding-top:34px}
+ .spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .spider-home-facts{max-width:700px}
+ .spider-home-fact{min-width:190px}
+}
+@media(max-width:700px){
+ main{padding:20px 16px 90px}
+ .bar{min-height:66px;padding:9px 16px}
+ .bar b{font-size:18px;letter-spacing:.1em}
+ .spider-home-nav{padding:0 16px!important;gap:6px}
+ .spider-home-nav a{font-size:11px;letter-spacing:.06em;min-height:40px}
+ .spider-ticker{margin:0 -16px 16px}
+ .spider-home-hero{min-height:370px;padding:27px 22px;border-radius:19px}
+ .spider-home-title{font-size:clamp(58px,15vw,82px)}
+ .spider-home-copy{font-size:14px}
+ .spider-home-facts{gap:7px;margin:12px 0 24px}
+ .spider-home-fact{padding:13px 8px}
+ .spider-home-fact b{font-size:23px}
+ .spider-home-fact small{font-size:9px;letter-spacing:.04em}
+ .spider-home-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .spider-home-links a{padding:12px;min-height:76px;gap:8px}
+ .spider-home-links .ico{width:34px;height:34px;flex-basis:34px;font-size:16px}
+ .spider-home-links b{font-size:14px}
+ .spider-home-links small{font-size:10px}
+ .owner-hero{padding:18px}
+ .admin-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ .bar b{font-size:15px}
+ .bar .lg{padding:9px 12px;font-size:12px}
+ .spider-home-nav a{font-size:10px}
+ .spider-home-actions a{min-width:0;flex:1;padding:12px 9px;font-size:11px}
+ .spider-home-links{grid-template-columns:1fr}
+ .spider-home-links a{min-height:65px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
 
 </style>
 </head>
