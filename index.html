@@ -149,7 +149,355 @@ details.sx .sxb{padding:0 20px 16px}
 .camp-actions .b{flex:0 0 auto}
 .camp-table-wrap{overflow-x:auto}.camp-table{width:100%;border-collapse:collapse;min-width:440px}.camp-table th,.camp-table td{padding:9px 7px;border-bottom:1px solid var(--ln);text-align:center;font-size:13px}.camp-table th:nth-child(2),.camp-table td:nth-child(2){text-align:left}.camp-table th{color:var(--muted);font-size:11px;text-transform:uppercase}.camp-top{color:#ffcf70;font-weight:800}.camp-day{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0}.camp-muted{font-size:12px;color:var(--muted)}
 </style>
-</head>
+<style>
+:root{--sf:rgba(18,10,16,.88);--tx:#fff1f2;--mu:#c7aeb7;--ac:#ef233c;--acx:#fff;--ln:rgba(239,35,60,.32);--ok:#4ade80;--er:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{background:#000}
+*{box-sizing:border-box}
+body{margin:0;position:relative;min-height:100vh;overflow-x:hidden;color:var(--tx);font:16px/1.4 Barlow,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#4a101c 0%,#1b0a11 36%,#08070b 72%,#020203 100%)}
+main{max-width:560px;margin:0 auto;padding:16px 16px 210px;position:relative;z-index:1}
+h1{font:700 32px/1 "Barlow Condensed",sans-serif;margin:4px 0 4px}
+h2{font:700 20px/1 "Barlow Condensed",sans-serif;margin:18px 0 8px}
+a{color:var(--ac)}
+nav{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
+nav button{flex:1 0 auto;padding:11px 12px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:600 14px Barlow,sans-serif;border-radius:8px}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.admin-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 18px}
+.admin-launcher button{min-height:76px;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid var(--ln);border-radius:13px;background:linear-gradient(145deg,rgba(45,16,25,.96),rgba(12,9,13,.98));color:var(--tx);font:600 15px Barlow,sans-serif;box-shadow:0 5px 16px #0005}
+.admin-launcher button.on{border-color:var(--ac);background:linear-gradient(145deg,rgba(239,35,60,.32),rgba(20,8,13,.98));box-shadow:0 0 0 1px var(--ac) inset}
+.admin-launcher .admin-ico{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:rgba(239,35,60,.16);font-size:19px}
+.admin-launcher small{display:block;color:var(--mu);font-size:11px;font-weight:400;margin-top:3px}
+.admin-login{max-width:440px;margin:18px auto;padding:20px;border:1px solid var(--ln);border-radius:18px;background:linear-gradient(145deg,rgba(53,15,25,.96),rgba(12,9,13,.98));box-shadow:0 18px 50px #0008}
+.admin-login .login-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:var(--ac);font-size:26px;margin-bottom:13px}
+@media(max-width:380px){.admin-launcher{grid-template-columns:1fr}.admin-launcher button{min-height:64px}}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+input,select{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0;width:100%}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.f{display:block;margin-bottom:10px}.f span{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
+.grow{flex:1}.num{width:64px;text-align:center}
+button.b{padding:10px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:600 15px Barlow,sans-serif}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button.chip{background:var(--sf);color:var(--tx);font:inherit;cursor:pointer;padding:9px 13px}
+.tabs2{display:flex;gap:6px;margin:8px 0}.tabs2 .b{flex:1;padding:10px 4px}
+.mapbox{overflow:auto;max-height:72vh;border:1px solid var(--ln);border-radius:10px;background:#000}
+.mapin{position:relative}
+.hit{position:absolute;height:4.6%;min-height:22px;transform:translate(-50%,-50%);padding:0;border-radius:6px;border:1.5px solid rgba(255,176,32,.7);background:rgba(255,176,32,.12);cursor:pointer;appearance:none}
+.hit.sel{background:rgba(255,176,32,.45);border:2.5px solid #fff}
+.hit.tk{background:rgba(0,0,0,.5);border-color:transparent;cursor:default}
+.dot{position:absolute;transform:translate(-50%,-135%);min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--ac);color:var(--acx);border:2px solid #3b0a12;font:700 15px/22px "Barlow Condensed",sans-serif;text-align:center;pointer-events:none}
+.dot.me{background:#fff;border-color:var(--ac)}
+button.big{display:block;width:100%;text-align:left;padding:16px;margin-bottom:12px;font-size:19px}
+button.big span{display:block;font-weight:400;font-size:13px;margin-top:3px;opacity:.85}
+button:disabled{opacity:.6}
+.chip{padding:4px 10px;border-radius:99px;border:1px solid var(--ln);font-size:14px;color:var(--mu)}
+.chip.on{color:var(--ok);border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.warn{color:var(--er)}.ok{color:var(--ok)}.muted{color:var(--mu);font-size:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;margin-bottom:8px}
+.card summary{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none}
+.card summary::-webkit-details-marker{display:none}
+.ps{width:30px;font:700 24px "Barlow Condensed",sans-serif;color:var(--mu);text-align:center}
+.card.t3 .ps{color:var(--ac)}
+.nm{flex:1;font-weight:600;overflow-wrap:anywhere}
+.sub{display:block;font-weight:400;font-size:13px;color:var(--mu)}
+.pt{font:700 26px "Barlow Condensed",sans-serif;color:var(--ac)}
+.card table{width:calc(100% - 24px);margin:0 12px 12px;border-collapse:collapse}
+th,td{padding:8px 4px;text-align:center;border-top:1px solid var(--ln);font-size:14px}
+th{color:var(--mu);font-weight:600}
+.tm{display:flex;align-items:center;gap:10px;padding:10px 12px}
+textarea{width:100%;height:150px;font:14px/1.4 Barlow,sans-serif;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px}
+footer{margin-top:28px;text-align:center}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(12,7,11,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.bar button{background:none;border:0;padding:6px;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.bar button i{display:block;width:24px;height:3px;border-radius:2px;background:var(--tx)}
+.bar b{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc}
+#dim{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);z-index:40;transform:translateX(-102%);transition:transform .25s;background:#10070c;border-right:1px solid var(--ln);padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+body.menu #drawer{transform:none}
+body.menu #dim{display:block}
+#drawer .t{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc;padding:6px 14px 14px}
+#drawer a{display:block;padding:13px 14px;border-radius:12px;color:var(--tx);text-decoration:none;font:600 17px Barlow,sans-serif}
+#drawer a.on{background:var(--ac);color:var(--acx)}
+#drawer a.sm{margin-top:auto;font-size:14px;color:var(--mu)}
+.cd{padding:14px;text-align:center;margin:12px 0}
+.cdl{font-size:13px;letter-spacing:.2em;color:var(--ac);font-weight:600}
+.cdr{display:flex;justify-content:center;align-items:flex-start;gap:10px;margin-top:6px}
+.cdc b{display:block;font:700 46px/1 "Barlow Condensed",sans-serif}
+.cdc span{font-size:12px;color:var(--mu)}
+.cdr i{font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--ac);font-style:normal}
+.rede{display:flex;align-items:center;gap:10px;padding:16px;text-decoration:none;color:var(--tx)}
+.rede .go{font-size:28px;color:var(--ac)}
+.rtxt{white-space:pre-line;overflow-wrap:anywhere}
+.bar .lg{margin-left:auto;padding:7px 14px;border-radius:999px;background:var(--ac);color:var(--acx);font:600 14px Barlow,sans-serif;text-decoration:none}
+a.b{display:inline-block;text-decoration:none}
+#bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.moon{position:absolute;top:34px;left:22px;width:120px;height:120px;border-radius:50%;box-shadow:inset 26px -9px 0 0 #ffb8c1,0 0 38px rgba(239,35,60,.28);opacity:.28;filter:blur(.6px)}
+.bgname{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font:700 clamp(76px,24vw,150px)/.95 "Barlow Condensed",sans-serif;color:rgba(255,95,115,.13);filter:blur(4px);white-space:nowrap}
+.st{position:absolute;background:#ffc1c9;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 4s ease-in-out infinite}
+.ph{position:absolute;white-space:nowrap;font:600 var(--s,20px)/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;color:rgba(255,190,198,.55);text-shadow:0 0 14px rgba(239,35,60,.55);animation:fl 7s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(1)}50%{transform:scale(.55)}}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-9px) rotate(var(--r,0deg))}}
+@media (prefers-reduced-motion:reduce){.st,.ph{animation:none}}
+.pcab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pcn{display:flex;align-items:center;gap:10px;min-width:0}.pcn h1{margin:4px 0}
+.pins{width:52px;height:52px;object-fit:contain;flex:none}
+.pins.fb{display:inline-grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#ffd36a,#c9810a);color:#1a1300;font:700 18px 'Barlow Condensed',sans-serif;border:2px solid #fff3c4}
+.ptt{padding:9px 20px;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#7f1111,#c81e1e);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);white-space:nowrap}
+.ptt.lv1{background:linear-gradient(135deg,#e8a465,#cd7f32 55%,#8a4f1b);color:#1a0d00}
+.ptt.lv2{background:linear-gradient(135deg,#f2f5ff,#c7cfe8 55%,#8f9bc0);color:#10163a}
+.ptt.lv3{background:linear-gradient(135deg,#ffd36a,#ffb020 55%,#c9810a);color:#1a1300}
+.ptr{display:flex;flex-direction:column;gap:2px;padding:10px 0}.ptr+.ptr{border-top:1px solid rgba(239,35,60,.32)}.ptr span{color:#c7aeb7;font-size:14px}
+
+.sx-pill{display:inline-block;margin:6px 0 14px;padding:4px 13px;border-radius:999px;border:1px solid #ffb020;color:#ffb020;background:rgba(255,176,32,.1);font:600 14px "Barlow Condensed",sans-serif}
+.sx-search{position:relative;margin-bottom:12px}
+.sx-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mu);fill:none;stroke-width:2;stroke-linecap:round}
+.sx-search input{padding:16px 14px 16px 46px;border-radius:14px;font-size:17px;border-color:#ffb020}
+details.sx{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:12px;overflow:hidden}
+details.sx>summary{display:flex;align-items:center;justify-content:space-between;padding:20px;cursor:pointer;list-style:none;font:700 22px "Barlow Condensed",sans-serif}
+details.sx>summary::-webkit-details-marker{display:none}
+details.sx>summary:after{content:"";width:9px;height:9px;border-right:2.5px solid var(--tx);border-bottom:2.5px solid var(--tx);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details.sx[open]>summary:after{transform:rotate(225deg)}
+details.sx .sxb{padding:0 20px 16px}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.rrow .muted{font-size:13px}.rrow>b:last-child{font:700 20px "Barlow Condensed",sans-serif;color:#ffb020;white-space:nowrap}
+.sx-h{font:700 24px "Barlow Condensed",sans-serif;margin:26px 0 10px}
+.sx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sx-grid button{padding:20px 8px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:600 17px Barlow,sans-serif;cursor:pointer}
+.sx-grid button.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.sx-ev{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;cursor:pointer}
+.sx-ev b{display:block;font:600 18px Barlow,sans-serif}.sx-ev small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+.sx-ev i{font:700 22px "Barlow Condensed",sans-serif;color:#ffb020;font-style:normal}
+.sx-more{display:block;margin:6px 0 0 auto;background:none;border:0;color:var(--mu);font:500 15px Barlow,sans-serif;cursor:pointer;padding:6px 0}
+.sx-tb{width:100%;border-collapse:collapse}
+.status-suspended{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;border:1px solid #ffb020;color:#ffb020;font-size:12px;font-weight:700}
+.status-punished{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;border:1px solid var(--er);color:var(--er);font-size:12px;font-weight:700}
+.disc-card{padding:12px;margin:10px 0}
+.disc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.disc-grid>*{min-width:0}.sx-tb td,.sx-tb th{padding:8px 4px;text-align:center;font-size:14px;border-top:1px solid var(--ln)}.sx-tb td:nth-child(2),.sx-tb th:nth-child(2){text-align:left}
+
+/* ---------- SPIDER HUB: notificações, ID, awards, champions, ao vivo, duelos e medalhas ---------- */
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.hub-tile{display:block;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx);font:600 16px Barlow,sans-serif;text-decoration:none}.hub-tile b{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--ac);margin-bottom:3px}.hub-tile small{display:block;color:var(--mu);font-size:13px}.hub-card{padding:14px;margin:10px 0}.hub-line{padding:10px 0;border-top:1px solid var(--ln)}.hub-id{border:1px solid var(--ac);border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(239,35,60,.18),rgba(12,7,11,.94))}.hub-id strong{font:700 26px "Barlow Condensed",sans-serif}.hub-tag{display:inline-block;border:1px solid var(--ac);border-radius:999px;padding:3px 9px;color:#ffd6dc;font-size:12px}.hub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+
+.owner-wrap{display:grid;gap:12px}.owner-hero{border:1px solid #6b252b;background:linear-gradient(135deg,rgba(125,18,28,.28),rgba(12,12,16,.96));border-radius:16px;padding:18px}.owner-hero .tag{display:inline-block;color:#ff9aa2;border:1px solid #8c3038;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800;letter-spacing:1px}.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.owner-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}.owner-card h3{margin:0 0 7px}.owner-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.owner-card .owner-state{display:inline-block;margin-top:10px;color:#ffb5b9;font-size:11px;font-weight:800}.owner-note{border:1px solid #795b24;background:rgba(130,92,20,.12);border-radius:12px;padding:12px;color:#f0d49a;font-size:13px;line-height:1.5}
+
+
+/* Início inspirado na estrutura de referência, preservando a identidade SPIDER */
+.spider-ticker{overflow:hidden;white-space:nowrap;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background:rgba(12,7,11,.78);padding:9px 0;margin:0 -16px 18px}
+.spider-ticker-track{display:inline-block;min-width:max-content;animation:spider-marquee 32s linear infinite;color:#ffd6dc;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em}
+.spider-ticker-track span{padding:0 13px;color:var(--ac)}
+@keyframes spider-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.spider-home-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
+.spider-home-nav a{display:flex;justify-content:center;align-items:center;min-height:42px;padding:9px 4px;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--tx);text-decoration:none;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.spider-home-nav a:first-child{background:var(--ac);border-color:var(--ac);color:#fff}
+.spider-home-hero{position:relative;overflow:hidden;padding:25px 18px 22px;text-align:center;border:1px solid var(--ln);border-radius:17px;background:linear-gradient(150deg,rgba(67,13,26,.92),rgba(17,8,14,.96) 68%);box-shadow:0 16px 42px #0007}
+.spider-home-hero:before{content:"";position:absolute;width:220px;height:220px;right:-105px;top:-125px;border-radius:50%;border:1px solid rgba(255,170,185,.16);box-shadow:0 0 0 18px rgba(239,35,60,.035),0 0 0 38px rgba(239,35,60,.025)}
+.spider-home-kicker{display:inline-block;padding:5px 10px;border:1px solid rgba(255,190,198,.3);border-radius:99px;color:#ffd6dc;font-size:11px;font-weight:700;letter-spacing:.16em}
+.spider-home-title{font:700 clamp(42px,12vw,62px)/.92 "Barlow Condensed",sans-serif;letter-spacing:.025em;margin:15px 0 8px;text-shadow:0 5px 24px #ef233c55}
+.spider-home-sub{color:#f0cbd2;font-size:14px;letter-spacing:.16em;font-weight:600}
+.spider-home-copy{max-width:390px;margin:12px auto 17px;color:var(--mu);font-size:14px;line-height:1.6}
+.spider-home-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.spider-home-actions a{min-width:135px;text-align:center}
+.spider-home-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 18px}
+.spider-home-fact{padding:12px 6px;text-align:center;border:1px solid var(--ln);border-radius:11px;background:rgba(15,8,13,.82)}
+.spider-home-fact b{display:block;color:#fff;font:700 22px "Barlow Condensed",sans-serif}
+.spider-home-fact small{display:block;color:var(--mu);font-size:10px;letter-spacing:.06em}
+.spider-home-section-title{display:flex;align-items:center;gap:9px;margin:20px 0 9px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.spider-home-section-title:after{content:"";height:1px;flex:1;background:var(--ln)}
+.spider-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spider-home-links a{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(145deg,rgba(43,13,22,.94),rgba(12,9,13,.98));color:var(--tx);text-decoration:none}
+.spider-home-links .ico{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:rgba(239,35,60,.15);font-size:18px}
+.spider-home-links b{display:block;font-size:14px}
+.spider-home-links small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.spider-home-event{padding:14px;border:1px solid var(--ln);border-radius:13px;background:var(--sf)}
+@media(max-width:360px){.spider-home-nav a{font-size:12px}.spider-home-facts{gap:5px}.spider-home-fact b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.spider-ticker-track{animation:none}}
+
+
+/* =========================================================
+   SPIDER XTREINOS — REDESIGN 2026 / NOVA IDENTIDADE VISUAL
+   Camada visual independente: preserva o motor e os IDs.
+   ========================================================= */
+:root{
+ --sf:rgba(15,18,27,.88);--tx:#f5f7fb;--mu:#9ca8ba;
+ --ac:#ff304d;--acx:#fff;--ln:rgba(255,65,91,.24);
+ --ok:#43d9a3;--er:#ff647c;--panel:rgba(16,20,30,.82);
+ --line:rgba(255,255,255,.085);--gold:#ffc66d;
+ color-scheme:dark
+}
+html{background:#07090e;scroll-behavior:smooth}
+body{
+ min-height:100vh;color:var(--tx);
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(255,35,67,.19),transparent 32%),
+  radial-gradient(ellipse at 88% 24%,rgba(93,43,79,.15),transparent 30%),
+  linear-gradient(135deg,#080a10 0%,#0d1019 48%,#08090f 100%);
+ font-family:Barlow,system-ui,sans-serif
+}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+ background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+#bg{position:fixed;inset:0;opacity:.42}
+#bg .moon{width:330px;height:330px;top:80px;left:auto;right:-150px;opacity:.16;box-shadow:inset 40px -12px 0 #ff405c,0 0 100px rgba(255,48,77,.2)}
+#bg .bgname{font-size:clamp(100px,25vw,260px);color:rgba(255,48,77,.045);filter:blur(1px);font-style:italic;letter-spacing:-.04em}
+#bg .ph{opacity:.25!important;color:#ff8294}
+main{width:min(1180px,100%);max-width:1180px;margin:0 auto;padding:30px 28px 100px}
+.bar{
+ position:sticky;top:0;z-index:50;min-height:76px;padding:12px max(24px,calc((100vw - 1180px)/2));
+ background:rgba(7,9,15,.84);border-bottom:1px solid rgba(255,255,255,.09);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+.bar button{width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045)}
+.bar button i{background:#fff;width:19px;height:2px}
+.bar b{font:700 21px "Barlow Condensed",sans-serif;letter-spacing:.17em;color:#fff}
+.bar b:before{content:"✦";color:var(--ac);margin-right:10px}
+.bar .lg{margin-left:auto;padding:11px 20px;border:1px solid rgba(255,48,77,.6);background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 24px rgba(255,48,77,.2);font-weight:700}
+.spider-home-nav{
+ width:min(1180px,100%)!important;max-width:1180px!important;margin:16px auto 0!important;padding:0 28px!important;
+ display:flex;gap:9px;position:relative;z-index:2
+}
+.spider-home-nav a{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:rgba(18,22,32,.76);font:700 13px Barlow,sans-serif;letter-spacing:.13em;transition:.2s}
+.spider-home-nav a:hover{transform:translateY(-2px);border-color:var(--ac);background:rgba(255,48,77,.12)}
+.spider-home-nav a:first-child{background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 22px rgba(255,48,77,.18)}
+#drawer{background:rgba(9,12,19,.97);border-right:1px solid rgba(255,48,77,.35);box-shadow:25px 0 80px #0009;backdrop-filter:blur(20px)}
+#drawer .t{font-size:22px;padding:12px 14px 22px}
+#drawer a{border:1px solid transparent;border-radius:12px;font-size:15px;transition:.18s}
+#drawer a:hover{background:rgba(255,255,255,.06);border-color:var(--line)}
+#drawer a.on{background:linear-gradient(120deg,#ff304d,#b91436);box-shadow:0 8px 24px #ff304d30}
+h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.025em}
+h2{font-size:25px;letter-spacing:.015em;margin:28px 0 13px}
+h3{font-family:"Barlow Condensed",sans-serif}
+.card,.spider-home-event,.owner-card,.owner-hero,.admin-login,details.sx,.hub-id{
+ border:1px solid rgba(255,255,255,.09);border-radius:17px;
+ background:linear-gradient(145deg,rgba(23,28,41,.92),rgba(12,15,23,.94));
+ box-shadow:0 14px 38px rgba(0,0,0,.22)
+}
+.card{margin-bottom:12px;overflow:hidden}
+.card summary{padding:16px 18px}
+.card table{margin-bottom:16px}
+input,select,textarea{
+ background:rgba(7,10,17,.82);border:1px solid rgba(255,255,255,.13);
+ border-radius:11px;padding:13px 14px;color:#f5f7fb;transition:border-color .2s,box-shadow .2s
+}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,48,77,.12)}
+.f span{font-size:13px;font-weight:600;letter-spacing:.04em;color:#c0cada;margin:0 0 7px}
+button.b,.sx-grid button,.sx-ev{
+ border:1px solid rgba(255,255,255,.13);border-radius:11px;
+ background:linear-gradient(145deg,rgba(35,41,56,.96),rgba(17,21,31,.96));
+ color:#f7f8fb;padding:12px 17px;font:700 14px Barlow,sans-serif;
+ letter-spacing:.025em;cursor:pointer;transition:transform .18s,border-color .18s,filter .18s,box-shadow .18s
+}
+button.b:hover,.sx-grid button:hover,.sx-ev:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.32);filter:brightness(1.12)}
+button.b:active,.sx-grid button:active,.sx-ev:active{transform:translateY(0)}
+button.b.p,.sx-grid button.on{
+ color:#fff;border-color:#ff304d;background:linear-gradient(135deg,#ff405b,#bd1539);
+ box-shadow:0 8px 22px rgba(255,48,77,.2)
+}
+button.big{border-radius:15px;padding:19px;background:linear-gradient(120deg,#ff304d,#a90f32);box-shadow:0 12px 30px #ff304d26}
+button.big span{font-size:13px;margin-top:6px}
+button:disabled{cursor:not-allowed}
+.chip{border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.035);border-color:var(--line)}
+.chip.on{background:rgba(67,217,163,.1);color:var(--ok)}
+.muted{color:#9ca8ba}
+.admin-launcher{gap:12px}
+.admin-launcher button{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:linear-gradient(145deg,#1c2231,#10141e);min-height:88px;padding:16px}
+.admin-launcher button.on{border-color:var(--ac);background:linear-gradient(145deg,rgba(255,48,77,.22),#111722);box-shadow:0 0 0 1px #ff304d inset,0 12px 30px #0005}
+.admin-launcher .admin-ico{border-radius:12px;background:rgba(255,48,77,.15)}
+.admin-login{padding:26px}
+.owner-hero{padding:24px;background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.18),transparent 50%),linear-gradient(135deg,#1b202e,#10131c)}
+.owner-card{padding:18px}
+.owner-note{border-radius:14px}
+.owner-grid{gap:14px}
+.owner-state{color:#ff9aa8!important}
+.spider-ticker{margin:0 -28px 24px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+.spider-ticker-track{color:#dce3ef;letter-spacing:.18em}
+.spider-ticker-track span{color:var(--ac)}
+.spider-home-hero{
+ min-height:390px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ padding:clamp(28px,5vw,58px);text-align:left;border:1px solid rgba(255,80,104,.25);border-radius:25px;
+ background:radial-gradient(ellipse at 85% 25%,rgba(255,48,77,.2),transparent 38%),linear-gradient(115deg,rgba(24,29,42,.98),rgba(10,13,21,.97) 72%);
+ box-shadow:0 28px 80px rgba(0,0,0,.36);isolation:isolate
+}
+.spider-home-hero:after{content:"SPIDER";position:absolute;right:3%;bottom:-12%;z-index:-1;color:rgba(255,255,255,.025);font:700 clamp(110px,23vw,280px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.06em}
+.spider-home-hero:before{width:340px;height:340px;right:-95px;top:8%;border-color:rgba(255,90,112,.2);box-shadow:0 0 0 25px rgba(255,48,77,.035),0 0 0 55px rgba(255,48,77,.025),0 0 90px rgba(255,48,77,.1)}
+.spider-home-kicker{border-color:rgba(255,100,120,.45);background:rgba(255,48,77,.08);color:#ff9aa9;letter-spacing:.2em}
+.spider-home-title{font-size:clamp(64px,10vw,112px);line-height:.82;letter-spacing:-.025em;text-shadow:0 10px 50px #ff304d38;margin:22px 0 14px}
+.spider-home-sub{font-size:14px;letter-spacing:.28em;color:#ff9baa}
+.spider-home-copy{max-width:520px;margin:18px 0 25px;font-size:16px;line-height:1.7;color:#aeb8c8}
+.spider-home-actions{justify-content:flex-start;gap:12px}
+.spider-home-actions a,.spider-home-event>a{min-width:160px;padding:14px 19px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.07em}
+.spider-home-facts{gap:12px;margin:16px 0 30px}
+.spider-home-fact{padding:18px 12px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:linear-gradient(145deg,rgba(24,29,42,.9),rgba(13,16,25,.9));text-align:left}
+.spider-home-fact b{font-size:30px;color:#fff}
+.spider-home-fact small{font-size:11px;letter-spacing:.13em;color:#9ca8ba}
+.spider-home-section-title{font-size:22px;letter-spacing:.14em;margin:30px 0 14px}
+.spider-home-section-title:before{content:"";width:4px;height:19px;border-radius:3px;background:var(--ac)}
+.spider-home-section-title:after{background:linear-gradient(90deg,rgba(255,48,77,.4),transparent)}
+.spider-home-event{padding:22px}
+.spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.spider-home-links a{min-height:90px;padding:17px;border-radius:15px;background:linear-gradient(145deg,rgba(26,32,46,.95),rgba(12,16,25,.98));border-color:rgba(255,255,255,.09);transition:.2s}
+.spider-home-links a:hover{transform:translateY(-3px);border-color:rgba(255,48,77,.55);box-shadow:0 14px 30px #0005}
+.spider-home-links .ico{width:42px;height:42px;flex-basis:42px;border-radius:13px;background:rgba(255,48,77,.13)}
+.spider-home-links b{font-size:16px}
+.spider-home-links small{font-size:12px}
+details.sx>summary{font-size:24px}
+details.sx .sxb{padding:0 20px 20px}
+.sx-pill{border-color:rgba(255,198,109,.5);background:rgba(255,198,109,.08)}
+.sx-search input{border-color:rgba(255,48,77,.4)}
+.sx-h{font-size:28px}
+.hub-grid{gap:12px}
+.hub-tile{border-radius:15px;background:linear-gradient(145deg,#1b2231,#10141f);border-color:rgba(255,255,255,.09);padding:18px}
+.hub-tile b{color:#ff647b;font-size:25px}
+.hub-card{border-radius:16px}
+.hub-id{background:radial-gradient(ellipse at 100% 0,rgba(255,48,77,.2),transparent 55%),#111722}
+.cd{padding:22px;border-radius:17px}
+.cdl{color:#ff8193;letter-spacing:.24em}
+.cdc b{font-size:54px}
+.pt{color:#ff6077}
+.ptt{border-radius:8px}
+footer{padding:24px 0;color:#8995a8}
+a{color:#ff6c80}
+#dim{backdrop-filter:blur(4px)}
+@media(min-width:900px){
+ main{padding-top:34px}
+ .spider-home-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .spider-home-facts{max-width:700px}
+ .spider-home-fact{min-width:190px}
+}
+@media(max-width:700px){
+ main{padding:20px 16px 90px}
+ .bar{min-height:66px;padding:9px 16px}
+ .bar b{font-size:18px;letter-spacing:.1em}
+ .spider-home-nav{padding:0 16px!important;gap:6px}
+ .spider-home-nav a{font-size:11px;letter-spacing:.06em;min-height:40px}
+ .spider-ticker{margin:0 -16px 16px}
+ .spider-home-hero{min-height:370px;padding:27px 22px;border-radius:19px}
+ .spider-home-title{font-size:clamp(58px,15vw,82px)}
+ .spider-home-copy{font-size:14px}
+ .spider-home-facts{gap:7px;margin:12px 0 24px}
+ .spider-home-fact{padding:13px 8px}
+ .spider-home-fact b{font-size:23px}
+ .spider-home-fact small{font-size:9px;letter-spacing:.04em}
+ .spider-home-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .spider-home-links a{padding:12px;min-height:76px;gap:8px}
+ .spider-home-links .ico{width:34px;height:34px;flex-basis:34px;font-size:16px}
+ .spider-home-links b{font-size:14px}
+ .spider-home-links small{font-size:10px}
+ .owner-hero{padding:18px}
+ .admin-launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ .bar b{font-size:15px}
+ .bar .lg{padding:9px 12px;font-size:12px}
+ .spider-home-nav a{font-size:10px}
+ .spider-home-actions a{min-width:0;flex:1;padding:12px 9px;font-size:11px}
+ .spider-home-links{grid-template-columns:1fr}
+ .spider-home-links a{min-height:65px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+</style><style>.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0}.xc{padding:14px;margin-bottom:8px}.xc img,.xav{width:64px;height:64px;border-radius:50%;object-fit:cover;font-size:40px}.xin{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px}.xbar{display:flex;gap:8px;align-items:center;margin:4px 0}.xbar span{width:35%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.xbar i{height:10px;background:#e11d2e;border-radius:4px}.xt{width:100%;border-collapse:collapse}.xt td,.xt th{padding:6px;border-bottom:1px solid #263255;text-align:left}#xm{position:fixed;right:12px;bottom:12px;z-index:50;background:#e11d2e;color:#fff;padding:10px 14px;border-radius:30px;text-decoration:none;font-weight:700}</style><style>.yf{position:fixed;right:12px;z-index:50;background:#14204a;color:#fff;padding:10px 14px;border-radius:30px;text-decoration:none}.yf[hidden]{display:none}.ymenu{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-content:start}.ymenu .on{background:#e11d2e;color:#fff}.ypanel{display:grid;grid-template-columns:220px 1fr;gap:16px}.ypanel .ymenu{flex-direction:column;flex-wrap:nowrap}@media(max-width:700px){.ypanel{display:block}.ypanel .ymenu{flex-direction:row;flex-wrap:wrap}}</style></head>
 <body>
 <div id="bg" aria-hidden="true">
 <div class="moon"></div>
@@ -1199,16 +1547,19 @@ function ownerAdminView(){
   <div class="owner-grid">${sections.map(x=>`<section class="owner-card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p></section>`).join('')}</div>
   <section class="owner-card"><h3>Hierarquia de acesso</h3><p><b>OWNER:</b> administração principal e gestão de acessos.<br><b>ADM:</b> ferramentas autorizadas pelo OWNER.<br><b>USER:</b> funções normais de jogador e equipe.</p><p style="margin-top:9px">Um ADM nunca poderá criar, remover, suspender ou alterar um OWNER.</p></section><button class="b" onclick="ga('e')">Abrir painel do organizador</button></div>`;
 }
+function adminBackButton(target='e',label='Voltar ao painel do organizador'){
+  return `<div class="row" style="margin:0 0 14px"><button class="b" type="button" onclick="ga('${target}')">← ${label}</button></div>`;
+}
 function adminView(){
   if(adminReauthRequired||!user)return loginHtml(at==='principal'?'Acesso do Organizador Principal':'Área do organizador');
-  if(at==='principal')return isPrincipal()?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está ativo. A Central OWNER continua exclusiva do proprietário.</p></div><button class="b p" onclick="ga(\'e\')">Abrir ferramentas de organização</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1>Organizador Principal</h1><p class="muted">Esta conta não possui autorização de organizador principal.</p></div></div>'; 
+  if(at==='principal')return adminBackButton()+(isPrincipal()?'<div class="owner-hero"><h1>Organizador Principal</h1><p class="muted">Seu acesso principal está ativo. A Central OWNER continua exclusiva do proprietário.</p></div><button class="b p" onclick="ga(\'e\')">Abrir ferramentas de organização</button>':'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1>Organizador Principal</h1><p class="muted">Esta conta não possui autorização de organizador principal.</p></div></div>'); 
   if(!isAdm())return '<h1>Área do organizador</h1><p class="warn">Esta conta não é a do organizador.</p><button class="b" onclick="logout()">Sair</button>';
-  if(at==='c')return campAdminView()+'<div class="row" style="margin-top:18px"><button class="b" onclick="logout()">Sair</button></div>';
-  if(at==='maintenance')return user.uid===MASTER_UID?ownerMaintenanceView():'<p class="warn">Acesso não autorizado.</p>';
+  if(at==='c')return adminBackButton() + campAdminView()+'<div class="row" style="margin-top:18px"><button class="b" onclick="logout()">Sair</button></div>';
+  if(at==='maintenance')return user.uid===MASTER_UID?adminBackButton('owner','Voltar à Central OWNER')+ownerMaintenanceView():'<p class="warn">Acesso não autorizado.</p>';
   if(at!=='owner'&&!roleAllows(at)&&at!=='principal'){at='e';}
-  if(at==='owner')return user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>';
+  if(at==='owner')return adminBackButton()+(user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>');
   const allAdminTabs=[['e','Evento'],['c','🏆 CAMP'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
-  let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel ADM / Organizador</h1><p class="muted" style="margin:0">Gerencie eventos, equipes, resultados e todas as ferramentas da plataforma.</p></div>'+adminNav(adminTabs,at)+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
+  let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel ADM / Organizador</h1><p class="muted" style="margin:0">Gerencie eventos, equipes, resultados e todas as ferramentas da plataforma.</p></div>'+adminNav(adminTabs,at)+(at!=='e'?adminBackButton():'')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
@@ -1279,6 +1630,11 @@ async function guard(fn,okMsg){
   render();
 }
 Object.assign(window,{
+  campCreate,campRename,campStatus,campSelect,
+  campAddTeam,campRemoveTeam,campAddDay,campDeleteDay,
+  campAddRound,campDeleteRound,campDayDate,campResult,
+  campSetScoring,campBonus,campRemoveBonus,
+
   async ownerCreateOrganizer(kind){
     if(!user||user.uid!==MASTER_UID){note('Somente o OWNER pode criar organizadores.','warn');return render()}
     const basic=kind==='basic';
@@ -1674,6 +2030,146 @@ if(location.hash==='#admin')adminReauthRequired=true;
 addEventListener('hashchange',()=>{if(location.hash==='#admin'){adminReauthRequired=true;lg.p='';msg=null}render()});
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ===== Mercado de jogadores + Estatísticas da equipe ===== */
+const xr=document.createElement('div'),xs=document.createElement('div');let xKey='',xsKey='';
+const XF=[['nick','Nickname',30],['ffId','ID Free Fire (deixe vazio para ocultar)',20],['age','Idade (opcional)',2],['region','Região',40],['role','Função',30],['avail','Disponibilidade',40],['exp','Experiência',40],['want','Tipo de equipe procurada',40],['photo','URL da foto (https)',300],['bio','Sobre você',500]];
+async function xMarket(){
+  xr.innerHTML='<h1>Mercado de jogadores</h1><p class="muted">Carregando...</p>';
+  try{
+    const rows=(await getDocs(query(collection(db,'market'),where('active','==',true)))).docs.map(d=>({uid:d.id,...d.data()}));
+    let mine=null,got=[];
+    if(user){const s=await getDoc(doc(db,'market',user.uid));mine=s.exists()?s.data():null;
+      if(mine)got=(await getDocs(collection(db,'market',user.uid,'interests'))).docs.map(d=>d.data())}
+    xr.innerHTML=`<h1>Mercado de jogadores</h1><input data-q class="xin" placeholder="Buscar: nick, região, função, disponibilidade, experiência, equipe"><div class="xgrid">${rows.map(r=>`<article class="card xc" data-s="${esc([r.nick,r.region,r.role,r.avail,r.exp,r.want].join(' ').toLowerCase())}">${/^https:\/\//.test(r.photo||'')?`<img src="${esc(r.photo)}" alt="">`:'<div class="xav">🎮</div>'}<h3>${esc(r.nick)}</h3><p class="muted">${esc([r.role,r.region,r.age&&r.age+' anos'].filter(Boolean).join(' · '))}</p><p>${esc([r.avail,r.exp,r.want].filter(Boolean).join(' · '))}</p>${r.ffId?`<p>ID: ${esc(r.ffId)}</p>`:''}<details><summary>Ver perfil</summary><p>${esc(r.bio||'Sem descrição.')}</p></details>${user&&user.uid!==r.uid?`<button class="b" data-int="${esc(r.uid)}">Tenho interesse</button>`:''}${isAdm()?`<button class="b" data-mod="${esc(r.uid)}">Remover (moderação)</button>`:''}</article>`).join('')||'<p class="muted">Nenhum anúncio ativo.</p>'}</div>`
+    +(user?`<div class="card xc"><h2>Meu anúncio</h2>${XF.map(([k,l,n])=>`<label>${l}<input class="xin" data-f="${k}" maxlength="${n}" value="${esc((mine||{})[k]||'').replace(/'/g,'&#39;')}"></label>`).join('')}<label><input type="checkbox" data-on ${!mine||mine.active?'checked':''}> Anúncio ativo</label><p><button class="b" data-save>Salvar</button> ${mine?'<button class="b" data-del>Remover anúncio</button>':''}</p><h3>Equipes interessadas</h3>${got.map(g=>`<p>${esc(g.team)} — capitão ${esc(g.captain)}</p>`).join('')||'<p class="muted">Nenhuma ainda.</p>'}</div>`:'<p><a href="#entrar">Entre</a> para anunciar.</p>');
+  }catch(e){xr.innerHTML='<p>Não foi possível carregar o mercado. Publique as novas regras do Firestore.</p>';xKey=''}
+}
+xr.addEventListener('input',e=>{if(e.target.matches('[data-q]')){const q=e.target.value.toLowerCase().split(/\s+/);xr.querySelectorAll('[data-s]').forEach(c=>c.hidden=!q.every(w=>c.dataset.s.includes(w)))}});
+xr.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  try{
+    if(d.int){const t=await getDoc(doc(db,'teams',user.uid));if(!t.exists())return alert('Somente capitães podem demonstrar interesse.');
+      await setDoc(doc(db,'market',d.int,'interests',user.uid),{team:t.data().name,captain:t.data().captainNick||'',createdAt:serverTimestamp()});return alert('Interesse enviado.')}
+    if('save' in d){const o={active:xr.querySelector('[data-on]').checked,updatedAt:serverTimestamp()};xr.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());if(!o.nick)return alert('Informe o nickname.');await setDoc(doc(db,'market',user.uid),o)}
+    else if('del' in d||d.mod){if(!confirm('Remover anúncio?'))return;await deleteDoc(doc(db,'market',d.mod||user.uid))}
+    else return;
+    await xMarket();
+  }catch(err){alert('Ação não permitida ou falha de conexão.')}
+});
+async function xStats(t){
+  xs.innerHTML='<h2>Estatísticas da equipe</h2><p class="muted">Calculando...</p>';
+  try{
+    const id=slug(t.name),H=[],P=new Map();
+    for(const d of (await getDocs(collection(db,'events'))).docs){
+      const e=d.data(),et=await getDoc(doc(db,'events',d.id,'teams',id));
+      if(!et.exists()||(et.data().uid&&et.data().uid!==t.id))continue;
+      const pts=e.pts||[12,9,8,7,6,5,4,3,2,1,0,0],date=e.startAt?.toDate?.()||e.createdAt?.toDate?.()||new Date(0);
+      (e.rounds||[]).forEach((r,q)=>{const c=r&&r[id],p=parseInt(c?.p,10);if(!(p>=1&&p<=12))return;const k=parseInt(c.k,10)||0;H.push({n:e.name,date,q:q+1,p,k,pt:(pts[p-1]||0)+k})});
+      (e.pk||[]).filter(x=>x.t===id).forEach(x=>{const o=P.get(x.key)||{n:x.n,k:0,m:0,b:0,ev:0};o.ev++;o.k+=x.k||0;(x.q||[]).forEach((v,q)=>{if(v==null||v==='')return;o.m++;if(parseInt(e.rounds?.[q]?.[id]?.p,10)===1)o.b++});P.set(x.key,o)});
+    }
+    if(!H.length){xs.innerHTML='<h2>Estatísticas da equipe</h2><p class="muted">Nenhum resultado registrado ainda.</p>';return}
+    H.sort((a,b)=>a.date-b.date||a.q-b.q);
+    const sum=f=>H.reduce((a,h)=>a+h[f],0),n=H.length,w=H.filter(h=>h.p===1).length;
+    const bars=(title,list)=>{const m=Math.max(1,...list.map(x=>x[1]));return `<h3>${title}</h3>${list.map(([l,v])=>`<div class="xbar"><span>${esc(l)}</span><i style="width:${v/m*50}%"></i><b>${v}</b></div>`).join('')}`};
+    const byEv=f=>{const m=new Map();H.forEach(h=>{const l=h.n+' '+h.date.toLocaleDateString('pt-BR');m.set(l,(m.get(l)||0)+h[f])});return [...m]};
+    const tb=(head,rows)=>`<div style="overflow-x:auto"><table class="xt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    xs.innerHTML=`<h2>Estatísticas da equipe (X-Treinos)</h2><div class="xgrid">${[['X-Treinos',byEv('k').length],['Quedas',n],['Abates',sum('k')],['Booyahs (vitórias)',w],['Pontos',sum('pt')],['Abates/queda',(sum('k')/n).toFixed(2)],['Colocação média',(sum('p')/n).toFixed(1)],['Melhor queda (pts)',Math.max(...H.map(h=>h.pt))]].map(([l,v])=>`<div class="card xc"><span class="muted">${l}</span><h2>${v}</h2></div>`).join('')}</div>${bars('Evolução de abates',byEv('k'))}${bars('Evolução de pontuação',byEv('pt'))}${bars('Abates por jogador',[...P.values()].map(p=>[p.n,p.k]))}${tb(['Jogador','Abates','Partidas','Booyahs','Média','Treinos'],[...P.values()].map(p=>[p.n,p.k,p.m,p.b,p.m?(p.k/p.m).toFixed(2):'-',p.ev]))}<h3>Histórico</h3>${tb(['Treino','Data','Queda','Colocação','Abates','Pontos'],H.slice().reverse().map(h=>[h.n,h.date.toLocaleDateString('pt-BR'),h.q,h.p+'º',h.k,h.pt]))}`;
+  }catch(e){xs.innerHTML='<p>Não foi possível calcular as estatísticas.</p>';xsKey=''}
+}
+const xRender=render;
+render=function(){
+  xRender();
+  if(maintenanceActive())return;
+  if(location.hash==='#mercado'){$('app').replaceChildren(xr);const k=(user?.uid||'-')+isAdm();if(k!==xKey){xKey=k;xMarket()}}
+  else{xKey='';if(location.hash==='#meutime'&&user){const t=team||allT.find(t=>myst[t.id]==='member');if(t){$('app').appendChild(xs);if(t.id!==xsKey){xsKey=t.id;xStats(t)}}}else xsKey=''}
+};
+/* ===== Central e Painel do organizador ===== */
+const yr=document.createElement('div');let yKey='',yTab='news',yAdm='geral';
+const YT={news:'Notícias',seasons:'Temporadas',hall:'Hall da fama / MVP',rankT:'Ranking de equipes',rankP:'Ranking de jogadores',campSignups:'Inscrições em campeonatos',notes:'Notificações e convites',reports:'Denúncias',support:'Suporte'};
+const yDate=x=>x?.toDate?x.toDate().toLocaleDateString('pt-BR'):'';
+async function yList(c){
+  let q=collection(db,c);
+  if(['reports','support','campSignups'].includes(c)&&!isAdm()){if(!user)return[];q=query(q,where('uid','==',user.uid))}
+  if(c==='notes'&&!isAdm())q=query(q,where('to','in',user?['all',user.uid]:['all']));
+  return(await getDocs(q)).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));
+}
+const yTable=(h,r)=>`<div style="overflow-x:auto"><table class="xt"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(l=>`<tr>${l.map(v=>`<td>${esc(v??'')}</td>`).join('')}</tr>`).join('')}</table></div>`;
+let yCsv=[];
+async function yRank(players,season){
+  const s=(await yList('seasons')).find(x=>x.id===season),m=new Map();
+  for(const d of (await getDocs(collection(db,'events'))).docs){
+    const e=d.data(),day=(e.startAt||e.createdAt)?.toDate?.().toLocaleDateString('sv-SE')||'';
+    if(s&&(day<s.from||day>s.to))continue;
+    if(players)(e.pk||[]).forEach(p=>{const o=m.get(p.key)||{n:p.n,k:0,pt:0,b:0};o.k+=p.k||0;m.set(p.key,o)});
+    else{const pts=e.pts||[12,9,8,7,6,5,4,3,2,1,0,0],names={};(await getDocs(collection(db,'events',d.id,'teams'))).docs.forEach(t=>names[t.id]=t.data().name);
+      (e.rounds||[]).forEach(r=>Object.entries(r||{}).forEach(([t,c])=>{const p=parseInt(c?.p,10);if(!(p>=1&&p<=12))return;const k=parseInt(c.k,10)||0,o=m.get(t)||{n:names[t]||e.tn?.[t]||t,k:0,pt:0,b:0};o.k+=k;o.pt+=(pts[p-1]||0)+k;if(p===1)o.b++;m.set(t,o)}))}
+  }
+  const rows=[...m.values()].sort((a,b)=>players?b.k-a.k:b.pt-a.pt||b.b-a.b||b.k-a.k);
+  return{head:players?['#','Jogador','Abates']:['#','Equipe','Pontos','Booyahs','Abates'],rows:rows.map((o,i)=>players?[i+1,o.n,o.k]:[i+1,o.n,o.pt,o.b,o.k])};
+}
+const yIn=(f,l,t='text')=>`<label>${l}<input class="xin" type="${t}" data-y="${f}" maxlength="${f==='body'?1000:80}"></label>`;
+async function yBody(c,season){
+  if(c==='rankT'||c==='rankP'){const s=await yList('seasons'),r=await yRank(c==='rankP',season);yCsv=[r.head,...r.rows];
+    return `<select data-season class="xin"><option value="">Todo o período</option>${s.map(x=>`<option value="${x.id}" ${x.id===season?'selected':''}>${esc(x.title)}</option>`).join('')}</select><button class="b" data-csv>Exportar CSV</button>${yTable(r.head,r.rows)}`}
+  const rows=await yList(c),adm=isAdm();let form='';
+  if(adm&&['news','hall'].includes(c))form=yIn('title',c==='hall'?'Título (ex.: MVP do campeonato X)':'Título')+yIn('body',c==='hall'?'Vencedor':'Texto');
+  if(adm&&c==='seasons')form=yIn('title','Nome da temporada')+yIn('from','Início','date')+yIn('to','Fim','date');
+  if(adm&&c==='notes')form=yIn('to','UID do capitão (ou all para todos)')+yIn('title','Título')+yIn('body','Mensagem ou convite');
+  if(user&&['reports','support'].includes(c))form=yIn('title','Assunto')+yIn('body','Descreva');
+  if(user&&c==='campSignups')form=`<label>Campeonato<select class="xin" data-y="camp">${campList.filter(x=>x.status==='active').map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>`;
+  return (form?`<div class="card xc">${form}<button class="b" data-send>Enviar</button></div>`:!user?'<p><a href="#entrar">Entre</a> para participar.</p>':'')
+   +(rows.map(r=>`<div class="card xc"><b>${esc(r.title||r.team+' → '+r.campName)}</b> <span class="muted">${yDate(r.at)} ${esc(r.status||'')}</span><p>${esc(r.body||(r.from?r.from+' a '+r.to:''))}</p>${adm&&['reports','support','campSignups'].includes(c)?`<button class="b" data-st="aprovado" data-id="${esc(r.id)}">${c==='campSignups'?'Aprovar':'Resolver'}</button> <button class="b" data-st="recusado" data-id="${esc(r.id)}">Recusar</button>`:''}${adm?`<button class="b" data-rm="${esc(r.id)}">Excluir</button>`:''}</div>`).join('')||'<p class="muted">Nada registrado.</p>');
+}
+const YA={geral:'Visão geral',e:'X-Treinos',c:'Campeonatos',t:'Times',jog:'Jogadores',mercado:'Mercado de jogadores',q:'Resultados e quedas',rankT:'Ranking',reports:'Denúncias',log:'Histórico de atividades',owner:'Configurações / Administração'};
+async function yPaint(season){
+  const panel=location.hash==='#painel';
+  if(panel&&!isAdm()){yr.innerHTML='<p>Acesso restrito aos organizadores. <a href="#entrar">Entrar</a></p>';return}
+  const c=panel?yAdm:yTab,menu=Object.entries(panel?YA:YT).map(([k,l])=>`<button class="b ${k===c?'on':''}" data-go="${k}">${l}</button>`).join('');
+  const wrap=h=>`<h1>${panel?'Painel do organizador':'Central SPIDER'}</h1><div class="${panel?'ypanel':''}"><nav class="ymenu">${menu}</nav><section style="min-width:0">${h}</section></div>`;
+  yr.innerHTML=wrap('<p class="muted">Carregando...</p>');
+  try{
+    let h;
+    if(c==='geral'){
+      const [t,p,ev,s,r,l]=await Promise.all([getDocs(collection(db,'teams')),getDocs(collection(db,'profiles')),getDocs(collection(db,'events')),yList('campSignups'),yList('reports'),yList('activity')]);
+      const v=[['Equipes',t.size],['Jogadores',p.size],['Treinos ativos',ev.docs.filter(d=>d.data().status==='open').length],['Campeonatos ativos',campList.filter(x=>x.status==='active').length],['Inscrições pendentes',s.filter(x=>x.status==='pendente').length],['Denúncias abertas',r.filter(x=>x.status==='pendente').length]],m=Math.max(1,...v.map(x=>x[1]));
+      h=`<div class="xgrid">${v.map(x=>`<div class="card xc"><span class="muted">${x[0]}</span><h2>${x[1]}</h2></div>`).join('')}</div>${v.map(x=>`<div class="xbar"><span>${x[0]}</span><i style="width:${x[1]/m*50}%"></i><b>${x[1]}</b></div>`).join('')}<h3>Atividades recentes</h3>${l.slice(0,8).map(x=>`<p>${yDate(x.at)} — ${esc(x.title)}</p>`).join('')||'<p class="muted">Nenhuma.</p>'}`;
+    }else if(c==='jog'){const p=(await getDocs(collection(db,'profiles'))).docs.map(d=>d.data());yCsv=[['Nick','Equipe'],...p.map(x=>[x.nick,x.team||''])];h=`<button class="b" data-csv>Exportar CSV</button>${yTable(yCsv[0],yCsv.slice(1))}`}
+    else if(c==='log')h=yTable(['Data','Ação'],(await yList('activity')).map(x=>[yDate(x.at),x.title]));
+    else h=await yBody(c,season);
+    if((panel?yAdm:yTab)===c)yr.innerHTML=wrap(h);
+  }catch(e){yr.innerHTML=wrap('<p>Não foi possível carregar. Verifique a conexão e publique as novas regras.</p>')}
+}
+yr.addEventListener('change',e=>{if(e.target.matches('[data-season]'))yPaint(e.target.value)});
+yr.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,panel=location.hash==='#painel',c=panel?yAdm:yTab;
+  try{
+    if(d.go){
+      if(panel&&['e','c','t','q','owner'].includes(d.go)){at=d.go;location.hash='#admin';return}
+      if(d.go==='mercado'){location.hash='#mercado';return}
+      if(panel)yAdm=d.go;else yTab=d.go;
+    }else if('csv' in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+yCsv.map(r=>r.map(v=>`"${String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')}"`).join(';')).join('\n')],{type:'text/csv'}));a.download='relatorio-spider.csv';a.click();return}
+    else if('send' in d){
+      const o={at:serverTimestamp(),uid:user.uid};yr.querySelectorAll('[data-y]').forEach(i=>o[i.dataset.y]=i.value.trim());
+      if(Object.values(o).some(v=>v===''))return alert('Preencha todos os campos.');
+      if(c==='campSignups'){const t=await getDoc(doc(db,'teams',user.uid));if(!t.exists())return alert('Somente capitães inscrevem equipes.');
+        Object.assign(o,{team:t.data().name,campName:campList.find(x=>x.id===o.camp)?.name||'',status:'pendente'});await setDoc(doc(db,c,o.camp+'_'+user.uid),o)}
+      else{if(['reports','support'].includes(c))o.status='pendente';await setDoc(doc(collection(db,c)),o)}
+    }else if(d.st||d.rm){
+      if(d.rm){if(!confirm('Excluir?'))return;await deleteDoc(doc(db,c,d.rm))}else await setDoc(doc(db,c,d.id),{status:d.st},{merge:true});
+    }else return;
+    if(isAdm()&&!d.go)await setDoc(doc(collection(db,'activity')),{title:(YT[c]||c)+': '+(d.rm?'excluído':d.st||'criado'),uid:user.uid,at:serverTimestamp()});
+    await yPaint();
+  }catch(err){alert('Ação não permitida (ou inscrição já enviada) ou falha de conexão.')}
+});
+const yRender=render;
+render=function(){
+  yRender();
+  $('yp').hidden=!isAdm();
+  if(maintenanceActive())return;
+  const h=location.hash;
+  if(h==='#central'||h==='#painel'){$('app').replaceChildren(yr);const k=h+(user?.uid||'')+isAdm()+campList.length;if(k!==yKey){yKey=k;yPaint()}}else yKey='';
+};
+addEventListener('hashchange',()=>render());
+render();
 </script>
-</body>
+<a class="yf" style="bottom:64px" href="#central">📰 Central</a><a class="yf" id="yp" style="bottom:116px" href="#painel" hidden>🛠 Painel</a><a id="xm" href="#mercado">🎯 Mercado</a></body>
 </html>
