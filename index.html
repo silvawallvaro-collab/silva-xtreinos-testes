@@ -1384,6 +1384,8 @@ async function campCreate(){
 }
 async function campRename(){const c=campGet();if(!c)return;const name=prompt('Novo nome do campeonato:',c.name||'');if(!name||!name.trim())return;await campSave({...c,name:name.trim().slice(0,70)},'Alterou o nome do campeonato')}
 async function campStatus(){const c=campGet();if(!c)return;const opts=['draft','active','finished'];const label={draft:'Rascunho',active:'Ativo',finished:'Encerrado'};const next=prompt('Digite: draft (rascunho), active (ativo) ou finished (encerrado)',c.status||'draft');if(!opts.includes(next||''))return note('Status inválido.','warn'),render();if(next==='active'){const other=campList.find(x=>x.id!==c.id&&x.status==='active');if(other&&!confirm('Já existe outro campeonato ativo. Deseja ativar este também?'))return;}await campSave({...c,status:next},'Mudou status para '+label[next])}
+async function campPublish(){const c=campGet();if(!c)return;if(!(c.teams||[]).length)return note('Adicione pelo menos um time antes de publicar.','warn'),render();if(!(c.days||[]).length)return note('Defina os dias do CAMP antes de publicar.','warn'),render();if(!confirm('Publicar '+c.name+'? O CAMP ficará visível na aba CAMP do site.'))return;await campSave({...c,status:'active',publishedAt:Date.now()},'Publicou o CAMP '+c.name)}
+async function campUnpublish(){const c=campGet();if(!c)return;if(!confirm('Ocultar este CAMP da página pública?'))return;await campSave({...c,status:'draft'},'Retirou o CAMP da publicação')}
 async function campAddTeam(){const c=campGet();if(!c)return;const name=prompt('Nome do time:');if(!name||!name.trim())return;const teams=[...(c.teams||[])];if(teams.some(t=>t.name.toLowerCase()===name.trim().toLowerCase()))return note('Esse time já está cadastrado.','warn'),render();teams.push({id:'t_'+Date.now().toString(36),name:name.trim().slice(0,45)});await campSave({...c,teams},'Adicionou time '+name.trim())}
 async function campRemoveTeam(id){const c=campGet();if(!c||!confirm('Remover este time do campeonato? Os resultados já lançados serão mantidos no histórico, mas não entrarão mais na tabela.'))return;const t=(c.teams||[]).find(x=>x.id===id);await campSave({...c,teams:c.teams.filter(x=>x.id!==id),bonuses:(c.bonuses||[]).filter(x=>x.teamId!==id)},'Removeu time '+(t?.name||id))}
 async function campAddDay(){const c=campGet();if(!c)return;const name=prompt('Nome do dia/fase (ex.: Dia 1, Semifinal):','Dia '+((c.days||[]).length+1));if(!name||!name.trim())return;const days=[...(c.days||[]),{id:'d_'+Date.now().toString(36),name:name.trim().slice(0,50),date:'',rounds:[]}];await campSave({...c,days},'Adicionou '+name.trim())}
@@ -1392,6 +1394,7 @@ async function campDeleteRound(dayId,roundId){const c=campGet(),d=c?.days?.find(
 async function campSetScoring(){const c=campGet();if(!c)return;const current=(c.scoring?.places||CAMP_PLACE).join(',');const raw=prompt('Pontos por colocação (1º até 12º), separados por vírgula:',current);if(raw===null)return;const places=raw.split(',').map(x=>Number(x.trim()));if(places.length!==12||places.some(x=>!Number.isInteger(x)||x<0||x>999))return note('Informe exatamente 12 números inteiros de 0 a 999.','warn'),render();const per=prompt('Pontos por abate:',String(c.scoring?.perKill??1));if(per===null)return;const perKill=Number(per);if(!Number.isInteger(perKill)||perKill<0||perKill>99)return note('Pontos por abate inválidos.','warn'),render();await campSave({...c,scoring:{places,perKill}},'Atualizou a pontuação do campeonato')}
 async function campDayDate(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!d)return;const date=prompt('Data do dia (ex.: 20/12/2026):',d.date||'');if(date===null)return;const days=c.days.map(x=>x.id===dayId?{...x,date}:x);await campSave({...c,days},'Atualizou data de '+d.name)}
 async function campAddRound(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!d)return;const name=prompt('Nome da queda/rodada:', 'Queda '+(d.rounds.length+1));if(!name||!name.trim())return;const days=c.days.map(x=>x.id===dayId?{...x,rounds:[...x.rounds,{id:'r_'+Date.now().toString(36),name:name.trim(),results:{}}]}:x);await campSave({...c,days},'Adicionou '+name.trim()+' em '+d.name)}
+async function campSetRoundCount(dayId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId);if(!c||!d)return;const old=d.rounds||[];const raw=prompt('Quantas quedas terá '+d.name+'?',String(old.length||6));if(raw===null)return;const count=Number(raw);if(!Number.isInteger(count)||count<1||count>30)return note('Informe de 1 a 30 quedas.','warn'),render();const rounds=[...old];while(rounds.length<count){const n=rounds.length+1;rounds.push({id:'r_'+Date.now().toString(36)+'_'+n,name:'Queda '+n,results:{}})}if(rounds.length>count&&!confirm('As últimas '+(rounds.length-count)+' quedas e seus resultados serão removidos. Continuar?'))return;const days=c.days.map(x=>x.id===dayId?{...x,rounds:rounds.slice(0,count)}:x);await campSave({...c,days},'Definiu '+count+' quedas em '+d.name)}
 async function campResult(dayId,roundId,teamId){const c=campGet(),d=c?.days?.find(x=>x.id===dayId),r=d?.rounds?.find(x=>x.id===roundId),t=c?.teams?.find(x=>x.id===teamId);if(!c||!r||!t)return;const old=r.results?.[teamId]||{};const place=prompt('Colocação do '+t.name+' (1 a 12; deixe vazio se não participou):',old.place??'');if(place===null)return;const p=place.trim()===''?null:parseInt(place,10);if(p!==null&&(!Number.isInteger(p)||p<1||p>12))return note('Colocação deve ser de 1 a 12.','warn'),render();const kills=prompt('Abates do '+t.name+':',old.kills??0);if(kills===null)return;const k=parseInt(kills,10);if(!Number.isInteger(k)||k<0||k>999)return note('Quantidade de abates inválida.','warn'),render();const days=c.days.map(x=>x.id!==dayId?x:{...x,rounds:x.rounds.map(y=>y.id!==roundId?y:{...y,results:{...(y.results||{}),[teamId]:{place:p,kills:k}}})});await campSave({...c,days},'Lançou resultado de '+t.name+' em '+r.name)}
 async function campBonus(){
  const c=campGet();if(!c)return;
@@ -1434,6 +1437,10 @@ async function campDayResult(dayId,teamId){
  const days=c.days.map(x=>x.id!==dayId?x:{...x,results:{...(x.results||{}),[teamId]:{place,kills,booyah:place===1}}});
  await campSave({...c,days},'Lançou resultado diário de '+t.name+' em '+d.name);
 }
+function campDayRows(c,d){
+ const places=c.scoring?.places||CAMP_PLACE,perKill=c.scoring?.perKill??1;
+ return (c.teams||[]).map(t=>{let pts=0,kills=0,booyahs=0,played=0;for(const r of d.rounds||[]){const v=r.results?.[t.id];if(v&&v.place){played++;pts+=(places[v.place-1]||0)+(v.kills||0)*perKill;kills+=v.kills||0;if(v.place===1)booyahs++}}const legacy=d.results?.[t.id];if(legacy&&legacy.place){played++;pts+=(places[legacy.place-1]||0)+(legacy.kills||0)*perKill;kills+=legacy.kills||0;if(legacy.place===1)booyahs++}return {...t,pts,kills,booyahs,played}}).filter(t=>t.played).sort((a,b)=>b.pts-a.pts||b.booyahs-a.booyahs||b.kills-a.kills||a.name.localeCompare(b.name,'pt-BR'));
+}
 function campTotals(c){
  const places=c.scoring?.places||CAMP_PLACE,perKill=c.scoring?.perKill??1;
  const rows=(c.teams||[]).map(t=>{
@@ -1468,8 +1475,10 @@ function campPublicHtml(){
    if(!days.length)h+='<p class="camp-muted">Os dias do CAMP ainda não foram configurados.</p>';
    else {if(!days.some(d=>d.id===campPublicDay))campPublicDay=days[0].id;
     h+='<div class="camp-actions">'+days.map((d,i)=>`<button class="b ${d.id===campPublicDay?'p':''}" onclick="campPublicSetDay('${d.id}')">${campEsc(d.name||'Dia '+(i+1))}</button>`).join('')+'</div>';
-    const d=days.find(x=>x.id===campPublicDay),dayRows=(c.teams||[]).map(t=>{const v=d.results?.[t.id]||{};const place=v.place||null;const pts=place?((c.scoring?.places||CAMP_PLACE)[place-1]||0)+(v.kills||0)*(c.scoring?.perKill??1):0;return {...t,place,kills:v.kills||0,pts,booyah:place===1}}).filter(t=>t.place).sort((a,b)=>a.place-b.place);
-    h+=`<h3>${campEsc(d.name)} ${d.date?'· '+campEsc(d.date):''}</h3><div class="camp-table-wrap"><table class="camp-table"><thead><tr><th>Pos.</th><th>Time</th><th>Pts</th><th>Abates</th><th>Booyah</th></tr></thead><tbody>${dayRows.map(t=>`<tr><td>${t.place}º</td><td><b>${campEsc(t.name)}</b></td><td>${t.pts}</td><td>${t.kills}</td><td>${t.booyah?'🏆':''}</td></tr>`).join('')||'<tr><td colspan="5">Resultados ainda não lançados.</td></tr>'}</tbody></table></div>`;
+    const d=days.find(x=>x.id===campPublicDay),dayRows=campDayRows(c,d);
+    h+=`<h3>${campEsc(d.name)} ${d.date?'· '+campEsc(d.date):''}</h3><h4>Resumo do dia</h4><div class="camp-table-wrap"><table class="camp-table"><thead><tr><th>#</th><th>Time</th><th>Pts</th><th>Abates</th><th>Booyahs</th></tr></thead><tbody>${dayRows.map((t,i)=>`<tr><td>${i+1}º</td><td><b>${campEsc(t.name)}</b></td><td><b>${t.pts}</b></td><td>${t.kills}</td><td>${t.booyahs}</td></tr>`).join('')||'<tr><td colspan="5">Resultados ainda não lançados.</td></tr>'}</tbody></table></div>`;
+    for(const [ri,r] of (d.rounds||[]).entries()){const rr=(c.teams||[]).map(t=>{const v=r.results?.[t.id]||{};const place=v.place||null;const pts=place?((c.scoring?.places||CAMP_PLACE)[place-1]||0)+(v.kills||0)*(c.scoring?.perKill??1):0;return {...t,place,kills:v.kills||0,pts}}).filter(t=>t.place).sort((a,b)=>a.place-b.place);h+=`<div class="camp-day"><h4>${campEsc(r.name||'Queda '+(ri+1))}</h4><div class="camp-table-wrap"><table class="camp-table"><thead><tr><th>Pos.</th><th>Time</th><th>Pts</th><th>Kills</th><th>Booyah</th></tr></thead><tbody>${rr.map(t=>`<tr><td>${t.place}º</td><td><b>${campEsc(t.name)}</b></td><td>${t.pts}</td><td>${t.kills}</td><td>${t.place===1?'🏆':''}</td></tr>`).join('')||'<tr><td colspan="5">Queda ainda sem resultados.</td></tr>'}</tbody></table></div></div>`}
+
    }
   }else if(campPublicTab==='final'){
    h+='<h3>TIMES CLASSIFICADOS</h3>';
@@ -1484,7 +1493,7 @@ function campPublicSetTab(tab){campPublicTab=tab;render()}
 function campPublicSetDay(id){campPublicDay=id;render()}
 function campAdminView(){
  const c=campGet();let h='<section class="camp-panel"><span class="tag">GESTÃO DE CAMPEONATOS</span><h2 style="margin:8px 0">Painel CAMP</h2><p class="muted">Gerencie exclusivamente os campeonatos: dias, resultados diários, classificados e bônus da final.</p><div class="camp-actions"><button class="b p" onclick="campCreate()">+ Criar campeonato</button>';
- if(c)h+=`<button class="b" onclick="campRename()">Renomear</button><button class="b" onclick="campStatus()">Status</button>`;
+ if(c)h+=`<button class="b" onclick="campRename()">Renomear</button><button class="b" onclick="campStatus()">Status</button>${c.status==='draft'?'<button class="b p" onclick="campPublish()">🚀 Publicar CAMP</button>':'<button class="b" onclick="campUnpublish()">Ocultar CAMP</button>'}`;
  h+='</div>';
  if(!campList.length)h+='<p class="camp-muted">Crie o primeiro campeonato para começar.</p>';
  else {
@@ -1495,11 +1504,15 @@ function campAdminView(){
    h+=(c.teams||[]).map(t=>`<div class="row" style="padding:6px 0"><span class="grow">${campEsc(t.name)}</span><button class="b" onclick="campRemoveTeam('${t.id}')">Remover</button></div>`).join('')||'<p class="camp-muted">Nenhum time cadastrado.</p>';
    h+='<h3 style="margin-top:18px">Dias do CAMP</h3><p class="camp-muted">Defina o total de dias. Eles aparecerão automaticamente na aba Por dia do CAMP.</p><div class="camp-actions"><button class="b p" onclick="campSetDayCount()">Definir total de dias</button><button class="b" onclick="campSetScoring()">⚙ Pontuação</button></div>';
    for(const [di,d] of days.entries()){
-    const dayRows=(c.teams||[]).map(t=>{const v=d.results?.[t.id]||{};const place=v.place||null;const pts=place?((c.scoring?.places||CAMP_PLACE)[place-1]||0)+(v.kills||0)*(c.scoring?.perKill??1):0;return {...t,place,kills:v.kills||0,pts}}).filter(t=>t.place).sort((a,b)=>a.place-b.place);
-    h+=`<div class="camp-day"><div class="row"><b class="grow">${campEsc(d.name||'Dia '+(di+1))}</b><button class="b" onclick="campDayDate('${d.id}')">Data</button><button class="b" onclick="campDeleteDay('${d.id}')">Excluir</button></div><p class="camp-muted">Lance a colocação (1º a 12º) e os abates de cada time. O 1º lugar será contado automaticamente como Booyah.</p>`;
-    h+='<div class="row muted"><span class="grow">Time</span><span>Resultado</span></div>';
-    h+=(c.teams||[]).map(t=>{const v=d.results?.[t.id]||{};return `<div class="row" style="margin-top:6px"><span class="grow">${campEsc(t.name)} <small class="camp-muted">${v.place?v.place+'º · '+(v.kills||0)+' abates'+(v.place===1?' · BOOYAH':''):'Sem resultado'}</small></span><button class="b" onclick="campDayResult('${d.id}','${t.id}')">Lançar / editar</button></div>`}).join('');
-    h+='<h4>Prévia do dia</h4>'+campTable(dayRows,false)+'</div>';
+    const dayRows=campDayRows(c,d);
+    h+=`<div class="camp-day"><div class="row"><b class="grow">${campEsc(d.name||'Dia '+(di+1))}</b><button class="b" onclick="campDayDate('${d.id}')">Data</button><button class="b" onclick="campDeleteDay('${d.id}')">Excluir</button></div><p class="camp-muted">Defina quantas quedas terá este dia e lance colocação e kills de cada time em cada queda. 1º lugar conta como Booyah.</p><div class="camp-actions"><button class="b p" onclick="campSetRoundCount('${d.id}')">⚙ Definir quantidade de quedas (${(d.rounds||[]).length})</button></div>`;
+    for(const [ri,r] of (d.rounds||[]).entries()){
+      const rr=(c.teams||[]).map(t=>{const v=r.results?.[t.id]||{};return {...t,place:v.place||null,kills:v.kills||0}}).filter(t=>t.place).sort((a,b)=>a.place-b.place);
+      h+=`<div class="camp-panel"><div class="row"><b class="grow">${campEsc(r.name||'Queda '+(ri+1))}</b><button class="b" onclick="campDeleteRound('${d.id}','${r.id}')">Excluir queda</button></div><p class="camp-muted">Lançamento por time: colocação de 1º a 12º e kills.</p>`;
+      h+=(c.teams||[]).map(t=>{const v=r.results?.[t.id]||{};return `<div class="row" style="margin-top:6px"><span class="grow">${campEsc(t.name)} <small class="camp-muted">${v.place?v.place+'º · '+(v.kills||0)+' kills'+(v.place===1?' · BOOYAH':''):'Sem resultado'}</small></span><button class="b" onclick="campResult('${d.id}','${r.id}','${t.id}')">Lançar / editar</button></div>`}).join('');
+      h+='<h4>Classificação da queda</h4>'+campTable(rr.map(t=>({...t,base:((c.scoring?.places||CAMP_PLACE)[t.place-1]||0)+(t.kills||0)*(c.scoring?.perKill??1),kills:t.kills,booyahs:t.place===1?1:0,played:1})),false)+'</div>';
+    }
+    h+='<h4>Resumo acumulado do dia</h4>'+campTable(dayRows,false)+'</div>';
    }
    h+='<h3 style="margin-top:18px">Classificados para a final</h3><p class="camp-muted">Selecione os times que já garantiram vaga na final. A ordem da lista define a colocação usada para calcular o bônus.</p><div class="camp-actions"><button class="b p" onclick="campSetFinalTeams()">Selecionar times classificados</button></div>';
    const finals=c.finalTeams||[];
@@ -1715,9 +1728,9 @@ async function guard(fn,okMsg){
   render();
 }
 Object.assign(window,{
-  campCreate,campRename,campStatus,campSelect,
+  campCreate,campRename,campStatus,campPublish,campUnpublish,campSelect,
   campAddTeam,campRemoveTeam,campAddDay,campDeleteDay,
-  campAddRound,campDeleteRound,campDayDate,campResult,
+  campAddRound,campSetRoundCount,campDeleteRound,campDayDate,campResult,
   campSetScoring,campBonus,campRemoveBonus,campSetDayCount,campDayResult,campSetFinalTeams,campPublicSetTab,campPublicSetDay,
 
   async ownerCreateOrganizer(kind){
