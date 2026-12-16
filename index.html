@@ -2139,15 +2139,15 @@ async function xMarket(){
     let mine=null,got=[];
     if(user){const s=await getDoc(doc(db,'market',user.uid));mine=s.exists()?s.data():null;
       if(mine)got=(await getDocs(collection(db,'market',user.uid,'interests'))).docs.map(d=>d.data())}
-    xr.innerHTML=`<h1>Mercado de jogadores</h1><input data-q class="xin" placeholder="Buscar: nick, região, função, disponibilidade, experiência, equipe"><div class="xgrid">${rows.map(r=>`<article class="card xc" data-s="${esc([r.nick,r.region,r.role,r.avail,r.exp,r.want].join(' ').toLowerCase())}">${/^https:\/\//.test(r.photo||'')?`<img src="${esc(r.photo)}" alt="">`:'<div class="xav">🎮</div>'}<h3>${esc(r.nick)}</h3><p class="muted">${esc([r.role,r.region,r.age&&r.age+' anos'].filter(Boolean).join(' · '))}</p><p>${esc([r.avail,r.exp,r.want].filter(Boolean).join(' · '))}</p>${r.ffId?`<p>ID: ${esc(r.ffId)}</p>`:''}<details><summary>Ver perfil</summary><p>${esc(r.bio||'Sem descrição.')}</p></details>${user&&user.uid!==r.uid?`<button class="b" data-int="${esc(r.uid)}">Tenho interesse</button>`:''}${isAdm()?`<button class="b" data-mod="${esc(r.uid)}">Remover (moderação)</button>`:''}</article>`).join('')||'<p class="muted">Nenhum anúncio ativo.</p>'}</div>`
+    xr.innerHTML=`<h1>Mercado de jogadores</h1><input data-q class="xin" placeholder="Buscar: nick, região, função, disponibilidade, experiência, equipe"><div class="xgrid">${rows.map(r=>`<article class="card xc" data-s="${esc([r.nick,r.region,r.role,r.avail,r.exp,r.want].join(' ').toLowerCase())}">${/^https:\/\//.test(r.photo||'')?`<img src="${esc(r.photo)}" alt="">`:'<div class="xav">🎮</div>'}<h3>${esc(r.nick)}</h3><p class="muted">${esc([r.role,r.region,r.age&&r.age+' anos'].filter(Boolean).join(' · '))}</p><p>${esc([r.avail,r.exp,r.want].filter(Boolean).join(' · '))}</p>${r.ffId?`<p>ID: ${esc(r.ffId)}</p>`:''}<details><summary>Ver perfil</summary><p>${esc(r.bio||'Sem descrição.')}</p></details>${user?.uid!==r.uid?`<button class="b" data-int="${esc(r.uid)}">TENHO INTERESSE</button>`:''}${isAdm()?`<button class="b" data-mod="${esc(r.uid)}">Remover (moderação)</button>`:''}</article>`).join('')||'<p class="muted">Nenhum anúncio ativo.</p>'}</div>`
     +(user?`<div class="card xc"><h2>Meu anúncio</h2>${XF.map(([k,l,n])=>`<label>${l}<input class="xin" data-f="${k}" maxlength="${n}" value="${esc((mine||{})[k]||'').replace(/'/g,'&#39;')}"></label>`).join('')}<label><input type="checkbox" data-on ${!mine||mine.active?'checked':''}> Anúncio ativo</label><p><button class="b" data-save>Salvar</button> ${mine?'<button class="b" data-del>Remover anúncio</button>':''}</p><h3>Equipes interessadas</h3>${got.map(g=>`<p>${esc(g.team)} — capitão ${esc(g.captain)}</p>`).join('')||'<p class="muted">Nenhuma ainda.</p>'}</div>`:'<p><a href="#entrar">Entre</a> para anunciar.</p>');
+    mcAds=rows;xr.querySelector('.xgrid').after(mc);mcList();
   }catch(e){xr.innerHTML='<p>Não foi possível carregar o mercado. Publique as novas regras do Firestore.</p>';xKey=''}
 }
 xr.addEventListener('input',e=>{if(e.target.matches('[data-q]')){const q=e.target.value.toLowerCase().split(/\s+/);xr.querySelectorAll('[data-s]').forEach(c=>c.hidden=!q.every(w=>c.dataset.s.includes(w)))}});
 xr.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
-    if(d.int){const t=await getDoc(doc(db,'teams',user.uid));if(!t.exists())return alert('Somente capitães podem demonstrar interesse.');
-      await setDoc(doc(db,'market',d.int,'interests',user.uid),{team:t.data().name,captain:t.data().captainNick||'',createdAt:serverTimestamp()});return alert('Interesse enviado.')}
+    if(d.int){await xInterest(d.int);return}
     if('save' in d){const o={active:xr.querySelector('[data-on]').checked,updatedAt:serverTimestamp()};xr.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());if(!o.nick)return alert('Informe o nickname.');await setDoc(doc(db,'market',user.uid),o)}
     else if('del' in d||d.mod){if(!confirm('Remover anúncio?'))return;await deleteDoc(doc(db,'market',d.mod||user.uid))}
     else return;
@@ -2266,6 +2266,58 @@ render=function(){
   const h=location.hash;
   if(h==='#central'||h==='#painel'){$('app').replaceChildren(yr);const k=h+(user?.uid||'')+isAdm()+campList.length;if(k!==yKey){yKey=k;yPaint()}}else yKey='';
 };
+/* ===== Mercado: meus interesses e conversas privadas ===== */
+const mc=document.createElement('div');
+mc.innerHTML='<div data-l></div><div class="card xc" data-cv hidden><h3 data-t></h3><button class="b" data-x>Fechar conversa</button><div data-m style="max-height:320px;overflow-y:auto;margin:10px 0"></div><input class="xin" data-txt maxlength="1000" placeholder="Escreva uma mensagem"><button class="b" data-snd>Enviar</button></div>';
+const mq=s=>mc.querySelector(s);
+let mcUid='',mcChats=[],mcAds=[],mcOpen='',mcStop=null,msgStop=null;
+function mcClose(){msgStop?.();msgStop=null;mcOpen='';mq('[data-cv]').hidden=true;mq('[data-m]').innerHTML='';mq('[data-txt]').value=''}
+function mcWatch(){
+  const uid=user?.uid||'';if(uid===mcUid)return;
+  mcStop?.();mcStop=null;mcClose();mcUid=uid;mcChats=[];mcList();
+  if(uid)mcStop=onSnapshot(query(collection(db,'chats'),where('users','array-contains',uid)),
+    s=>{mcChats=s.docs.map(d=>({id:d.id,...d.data()}));mcList()},
+    ()=>{mcUid='';mq('[data-l]').innerHTML='<p>Não foi possível carregar as conversas. Publique as novas regras do Firestore.</p>'});
+}
+function mcList(){
+  if(!mcUid){mq('[data-l]').innerHTML='';return}
+  const card=(c,mine)=>{const other=mine?c.owner:c.from,ad=mcAds.find(a=>a.uid===other),nick=ad?.nick||(mine?c.ownerNick:c.fromNick);
+    return `<div class="card xc">${/^https:\/\//.test(ad?.photo||'')?`<img src="${esc(ad.photo)}" alt="">`:'<div class="xav">🎮</div>'}<h3>${esc(nick)}</h3><p class="muted">${ad?esc([ad.role,ad.region,ad.avail,ad.exp].filter(Boolean).join(' · ')):mine?'Anúncio removido ou desativado.':'Sem anúncio ativo.'}</p><button class="b" data-open="${esc(c.id)}">Abrir conversa</button></div>`};
+  const sec=(title,list,mine)=>`<h2>${title}</h2><div class="xgrid">${list.map(c=>card(c,mine)).join('')||'<p class="muted">Nada por aqui ainda.</p>'}</div>`;
+  mq('[data-l]').innerHTML=sec('Meus interesses',mcChats.filter(c=>c.from===mcUid),true)+sec('Interessados em mim',mcChats.filter(c=>c.owner===mcUid),false);
+}
+function mcChat(id){
+  const c=mcChats.find(x=>x.id===id);if(!c)return;
+  mcClose();mcOpen=id;mq('[data-cv]').hidden=false;mq('[data-t]').textContent='Conversa com '+(c.from===mcUid?c.ownerNick:c.fromNick);
+  msgStop=onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('at')),s=>{
+    const box=mq('[data-m]');
+    box.innerHTML=s.docs.map(d=>{const m=d.data({serverTimestamps:'estimate'});return `<p style="text-align:${m.uid===mcUid?'right':'left'}"><b>${esc(m.uid===mcUid?'Você':m.uid===c.owner?c.ownerNick:c.fromNick)}</b> <span class="muted">${esc(m.at?.toDate().toLocaleString('pt-BR')||'')}</span><br>${esc(m.text)}</p>`}).join('')||'<p class="muted">Nenhuma mensagem ainda.</p>';
+    box.scrollTop=box.scrollHeight;
+  },()=>{mq('[data-m]').textContent='Sem acesso a esta conversa.'});
+  mq('[data-cv]').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function mcSend(){
+  const i=mq('[data-txt]'),text=i.value.trim();if(!text||!mcOpen)return;i.value='';
+  try{await addDoc(collection(db,'chats',mcOpen,'messages'),{uid:user.uid,text,at:serverTimestamp()})}
+  catch(e){i.value=text;alert('Mensagem não enviada.')}
+}
+mc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open)mcChat(b.dataset.open);else if('x' in b.dataset)mcClose();else if('snd' in b.dataset)mcSend()});
+mc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-txt]'))mcSend()});
+async function xInterest(owner){
+  if(!user){location.hash='#entrar';return}
+  if(owner===user.uid)return alert('Este anúncio é seu.');
+  const id=owner+'_'+user.uid;
+  if(mcChats.some(c=>c.id===id))return mcChat(id);
+  const ad=mcAds.find(a=>a.uid===owner);if(!ad)return alert('Anúncio indisponível.');
+  const [me,prof,t]=await Promise.all([getDoc(doc(db,'market',user.uid)),getDoc(doc(db,'profiles',user.uid)),getDoc(doc(db,'teams',user.uid))]);
+  const fromNick=String(me.data()?.nick||prof.data()?.nick||t.data()?.captainNick||'Jogador').slice(0,30);
+  await setDoc(doc(db,'chats',id),{owner,from:user.uid,users:[owner,user.uid],ownerNick:ad.nick,fromNick,createdAt:serverTimestamp()});
+  if(t.exists())await setDoc(doc(db,'market',owner,'interests',user.uid),{team:t.data().name,captain:t.data().captainNick||'',createdAt:serverTimestamp()});
+  alert('Adicionado a Meus interesses.');
+}
+const zRender=render;
+render=function(){zRender();mcWatch();if(location.hash!=='#mercado'&&mcOpen)mcClose()};
 addEventListener('hashchange',()=>render());
 render();
 </script>
