@@ -899,7 +899,11 @@ function buildStats(evs){
   docs.push(['times',clean({list:[...teams.values()].map(T=>({key:T.key,name:T.name,x:T.x})).sort((a,b)=>a.name.localeCompare(b.name))})]);
   docs.push(['xtreinos',clean({list:evList.slice().sort((a,b)=>b.date-a.date)})]);
   evDocs.forEach(d=>docs.push(['e_'+d.id,clean(d)]));
-  docs.push(['home',{...clean({week:{from:wFrom,to:wTo,teams:weekTeams,player:topM(wP,1)[0]||null},month:{key:mKey,players:topM(mP,5)},records:{queda:rec.q,dayPlayer:dP,dayTeam:dT,teamPoints:rec.tp,teamBooyahs:rec.tb},last:lastEv,season:SS||null}),updatedAt:now}]);
+  const monthEnd=new Date(Date.UTC(+mKey.slice(0,4),+mKey.slice(5,7),0)).getUTCDate();
+  const monthData={key:mKey,from:mKey+'-01',to:mKey+'-'+String(monthEnd).padStart(2,'0'),players:topM(mP,5)};
+  /* Cada mês fica salvo em seu próprio documento. Ao virar o calendário, o novo mês ganha outra chave e o anterior permanece no histórico. */
+  docs.push(['month_'+mKey,clean({...monthData,updatedAt:now})]);
+  docs.push(['home',{...clean({week:{from:wFrom,to:wTo,teams:weekTeams,player:topM(wP,1)[0]||null},month:monthData,records:{queda:rec.q,dayPlayer:dP,dayTeam:dT,teamPoints:rec.tp,teamBooyahs:rec.tb},last:lastEv,season:SS||null}),updatedAt:now}]);
   docs.push(['meta',{updatedAt:now,teams:teams.size,players:plist.length,events:evList.length}]);
   return {docs,teams:teams.size,players:plist.length,events:evList.length};
 }
@@ -921,7 +925,7 @@ async function runStats(){
 }
 function statsAdmin(){
   const m=statsMeta,dt=m&&m.updatedAt&&m.updatedAt.toDate?m.updatedAt.toDate().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
-  return `<p class="muted">Calcula as estatísticas dos x-treinos da Season atual (Seasons de 2 meses, a partir de 01/11/2026; antes disso conta todos) e guarda no banco para o site Estatísticas. Faça depois de lançar os resultados de cada x-treino, 1 ou 2 vezes por dia. Em branco = não jogou; 0 = jogou e fez 0.</p>
+  return `<p class="muted">Calcula as estatísticas dos x-treinos da Season atual (Seasons de 2 meses, a partir de 01/11/2026; antes disso conta todos) e guarda no banco para o site Estatísticas. A tabela mensal usa automaticamente o mês atual pelo calendário de Brasília; ao virar o mês, uma nova tabela é criada e os meses anteriores ficam salvos no histórico. Clique depois de lançar os resultados de cada x-treino. Em branco = não jogou; 0 = jogou e fez 0.</p>
 <p class="muted">${dt?'Última atualização: '+dt+' · '+m.teams+' times, '+m.players+' jogadores, '+m.events+' x-treinos.':'Ainda não foi atualizado.'}</p>
 ${stMsg?`<p class="${stMsgC}">${esc(stMsg)}</p>`:''}
 <button class="b p" ${stBusy?'disabled':''} onclick="runStats()">${stBusy?'Calculando...':'Atualizar estatísticas'}</button>`;
@@ -1424,7 +1428,8 @@ function statsPublicView(){
   h+=acc('week','Melhor time da semana',`<p class="muted" style="margin:0 0 6px">Semana de ${statsDate(wk.from)} a ${statsDate(wk.to)}</p>`+(wT.length?wT.slice(0,3).map((t,i)=>row(`${i+1}. ${t.name}`,`${t.pts||0} pts`,`${t.kills||0} abates · ${t.booyahs||0} Booyah(s)`)).join(''):none('Nenhum x-treino nesta semana ainda.')));
   /* Melhores jogadores do mês */
   const mP=mo.players||[];
-  h+=acc('month','Melhores jogadores do mês',mP.length?mP.map((x,i)=>row(`${i+1}. ${x.nick||'—'}`,`${x.v} abates`,x.team||'')).join(''):none('Ainda sem dados.'));
+  const monthTitle=mo.key?new Date(mo.key+'-01T12:00:00-03:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'mês atual';
+  h+=acc('month','Melhores jogadores do mês · '+monthTitle,mP.length?mP.map((x,i)=>row(`${i+1}. ${x.nick||'—'}`,`${x.v} abates`,x.team||'')).join(''):none('Ainda sem dados neste mês.'));
   /* Recordes */
   const rc=[rec.queda?row('Mais abates em uma queda',rec.queda.v,rec.queda.nick+' · '+(rec.queda.event||'')):'',rec.dayPlayer?row('Mais abates em um dia (jogador)',rec.dayPlayer.v,rec.dayPlayer.nick+' · '+statsDate(rec.dayPlayer.day)):'',rec.dayTeam?row('Mais abates em um dia (time)',rec.dayTeam.v,rec.dayTeam.name+' · '+statsDate(rec.dayTeam.day)):'',rec.teamPoints?row('Maior pontuação de time',rec.teamPoints.v,rec.teamPoints.name+' · '+(rec.teamPoints.event||'')):'',rec.teamBooyahs?row('Mais Booyahs em um x-treino',rec.teamBooyahs.v,rec.teamBooyahs.name+' · '+(rec.teamBooyahs.event||'')):''].join('');
   h+=acc('rec','Recordes',rc||none('Ainda sem recordes.'));
