@@ -73,13 +73,13 @@ footer{margin-top:28px;text-align:center}
 .bar button i{display:block;width:24px;height:3px;border-radius:2px;background:var(--tx)}
 .bar b{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc}
 #dim{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);z-index:40;transform:translateX(-102%);transition:transform .25s;background:#10070c;border-right:1px solid var(--ln);padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:40;transform:translateX(-102%);transition:transform .25s;background:#10070c;border-right:1px solid var(--ln);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain}
 body.menu #drawer{transform:none}
 body.menu #dim{display:block}
 #drawer .t{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc;padding:6px 14px 14px}
 #drawer a{display:block;padding:13px 14px;border-radius:12px;color:var(--tx);text-decoration:none;font:600 17px Barlow,sans-serif}
 #drawer a.on{background:var(--ac);color:var(--acx)}
-#drawer a.sm{margin-top:auto;font-size:14px;color:var(--mu)}
+#drawer a.sm{margin-top:16px;font-size:14px;color:var(--mu);border-top:1px solid var(--ln);border-radius:0;padding-top:18px}
 .cd{padding:14px;text-align:center;margin:12px 0}
 .cdl{font-size:13px;letter-spacing:.2em;color:var(--ac);font-weight:600}
 .cdr{display:flex;justify-content:center;align-items:flex-start;gap:10px;margin-top:6px}
@@ -211,13 +211,13 @@ footer{margin-top:28px;text-align:center}
 .bar button i{display:block;width:24px;height:3px;border-radius:2px;background:var(--tx)}
 .bar b{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc}
 #dim{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);z-index:40;transform:translateX(-102%);transition:transform .25s;background:#10070c;border-right:1px solid var(--ln);padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:40;transform:translateX(-102%);transition:transform .25s;background:#10070c;border-right:1px solid var(--ln);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain}
 body.menu #drawer{transform:none}
 body.menu #dim{display:block}
 #drawer .t{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#ffd6dc;padding:6px 14px 14px}
 #drawer a{display:block;padding:13px 14px;border-radius:12px;color:var(--tx);text-decoration:none;font:600 17px Barlow,sans-serif}
 #drawer a.on{background:var(--ac);color:var(--acx)}
-#drawer a.sm{margin-top:auto;font-size:14px;color:var(--mu)}
+#drawer a.sm{margin-top:16px;font-size:14px;color:var(--mu);border-top:1px solid var(--ln);border-radius:0;padding-top:18px}
 .cd{padding:14px;text-align:center;margin:12px 0}
 .cdl{font-size:13px;letter-spacing:.2em;color:var(--ac);font-weight:600}
 .cdr{display:flex;justify-content:center;align-items:flex-start;gap:10px;margin-top:6px}
@@ -359,8 +359,8 @@ main{width:min(1180px,100%);max-width:1180px;margin:0 auto;padding:30px 28px 100
 .spider-home-nav a:hover{transform:translateY(-2px);border-color:var(--ac);background:rgba(255,48,77,.12)}
 .spider-home-nav a:first-child{background:linear-gradient(135deg,#ff304d,#b91436);box-shadow:0 8px 22px rgba(255,48,77,.18)}
 #drawer{background:rgba(9,12,19,.97);border-right:1px solid rgba(255,48,77,.35);box-shadow:25px 0 80px #0009;backdrop-filter:blur(20px)}
-#drawer .t{font-size:22px;padding:12px 14px 22px}
-#drawer a{border:1px solid transparent;border-radius:12px;font-size:15px;transition:.18s}
+#drawer .t{font-size:22px;padding:12px 14px 18px;margin-bottom:5px;border-bottom:1px solid rgba(255,48,77,.22)}
+#drawer a{border:1px solid transparent;border-radius:12px;font-size:15px;min-height:46px;display:flex;align-items:center;transition:.18s}
 #drawer a:hover{background:rgba(255,255,255,.06);border-color:var(--line)}
 #drawer a.on{background:linear-gradient(120deg,#ff304d,#b91436);box-shadow:0 8px 24px #ff304d30}
 h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.025em}
@@ -526,7 +526,7 @@ a{color:#ff6c80}
 .sp-home-copy b{display:block;color:#fff;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.045em;line-height:1.05}
 .sp-home-copy small{display:block;margin-top:4px;color:var(--mu);font-size:10px;line-height:1.2}
 .sp-home-arrow{color:#ff536a;font:700 23px "Barlow Condensed",sans-serif}
-.sp-home-event{padding:15px;border:1px solid rgba(239,35,60,.35);border-radius:15px;background:linear-gradient(145deg,rgba(35,12,20,.96),rgba(10,8,12,.98));margin:3px 0 18px}
+.sp-home-registration{max-width:1100px;margin:22px auto 30px;padding:22px;border:1px solid rgba(255,48,77,.38);border-radius:22px;background:linear-gradient(145deg,rgba(20,10,16,.96),rgba(8,10,16,.96));box-shadow:0 18px 55px #0007}.sp-home-registration .cd{margin:10px 0 16px}.sp-home-registration h2{margin:0}.sp-home-event{padding:15px;border:1px solid rgba(239,35,60,.35);border-radius:15px;background:linear-gradient(145deg,rgba(35,12,20,.96),rgba(10,8,12,.98));margin:3px 0 18px}
 .sp-home-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#ff8191;font-size:10px;font-weight:700;letter-spacing:.12em}
 .sp-home-event h2{margin:12px 0 5px;font-size:21px}
 .sp-home-event p{margin:0 0 13px;color:var(--mu);font-size:12px}
@@ -684,6 +684,7 @@ function suspensionBadge(teamId){const x=activeSuspension(teamId);return x?'<spa
 function eventPunishments(teamId,eventId){return (discipline.punishments||[]).filter(x=>x.teamId===teamId&&(!x.eventId||x.eventId===eventId)&&!x.cancelledAt)}
 function eventPenaltyPoints(teamId,eventId){return eventPunishments(teamId,eventId).filter(x=>x.type==='points').reduce((n,x)=>n+Math.max(0,parseInt(x.points,10)||0),0)}
 function eventDisqualified(teamId,eventId){return eventPunishments(teamId,eventId).some(x=>x.type==='disqualified')}
+const requiredPlayers=e=>Math.max(1,Math.min(6,parseInt(e&&e.requiredPlayers,10)||4));
 function regState(e){
   e=e===undefined?ev:e;
   if(!e||e.status!=='open')return 'closed';
@@ -1135,7 +1136,7 @@ async function autoLine(force){
   if(!force&&sig===saved)return;
   lineBusy=true;
   const id=slug(team.name),sent=[];let fail=false;
-  const payload={captain:me.nick,p1:pl[0].nick,p2:pl[1].nick,p3:pl[2].nick,p4:pl[3].nick,s1:(sb[0]||{}).nick||'',s2:(sb[1]||{}).nick||'',u:[pl[0].uid,pl[1].uid,pl[2].uid,pl[3].uid,(sb[0]||{}).uid||'',(sb[1]||{}).uid||'']};
+  const payload={captain:me.nick,p1:(pl[0]||{}).nick||'',p2:(pl[1]||{}).nick||'',p3:(pl[2]||{}).nick||'',p4:(pl[3]||{}).nick||'',s1:(sb[0]||{}).nick||'',s2:(sb[1]||{}).nick||'',u:[...pl.map(x=>x.uid),...sb.map(x=>x.uid)]};
   for(const e of evList){
     const st=e.startAt&&e.startAt.toMillis?e.startAt.toMillis():null;
     if(st!==null&&Date.now()>st-30*60000)continue;            // escalação travada
@@ -1161,7 +1162,7 @@ function lineHtml(){
 const cutoffMs=()=>{const s=startMs();return s===null?null:s-30*60000};
 function enrollBox(){
   if(!ev)return '<p class="muted">Nenhum x-treino marcado no momento.</p>';
-  const teamKey=slug(team.name),sus=activeSuspension(teamKey),enr=teams.some(t=>t.id===teamKey),pc=mem.filter(m=>m.role==='p').length,co=cutoffMs();
+  const teamKey=slug(team.name),sus=activeSuspension(teamKey),enr=teams.some(t=>t.id===teamKey),pc=mem.filter(m=>m.role==='p').length,need=requiredPlayers(ev),co=cutoffMs();
   const tb=evTabs();
   let h=(tb?'<p class="muted" style="margin:0 0 4px">Escolha o x-treino:</p>'+tb:'')+`<div class="card" style="padding:14px"><b>${esc(ev.name)}</b><div class="muted">${esc(ev.when||'')}</div>`;
   if(sus){h+=`<p class="warn" style="margin:8px 0">Seu time está <b>Suspenso</b> até ${new Date(discTime(sus.until)).toLocaleString('pt-BR')} e não pode se inscrever. Motivo: ${esc(sus.reason||'—')}</p>`;}
@@ -1169,8 +1170,10 @@ function enrollBox(){
     h+=`<p class="ok" style="margin:8px 0">Time inscrito neste x-treino${(m=>m?' (slot '+m.slot+(m.slot>12?', reserva':'')+')':'')(teams.find(t=>t.id===slug(team.name)))}.</p>`;
     h+=(co!==null&&Date.now()>co)?'<p class="muted">A escalação travou (menos de 30 minutos para começar).</p>':'<p class="muted" style="margin:6px 0">A escalação é enviada sozinha quando você marca titulares e reservas lá embaixo.'+(co!==null?' Trocas até 30 minutos antes do início.':'')+'</p>'+lineHtml();
   }else if(regState()!=='open')h+='<p class="muted" style="margin:8px 0">'+regMsg()+'</p>';
+  else if(mem.length<need)h+=`<p class="warn" style="margin:8px 0">Seu elenco tem ${mem.length} jogador(es), mas este X-Treino exige pelo menos ${need}. Cadastre mais jogadores em Meu time.</p>`;
+  else if(pc<need)h+=`<p class="warn" style="margin:8px 0">Escolha pelo menos ${need} titular(es) em Meu time. Atualmente: ${pc}.</p>`;
   else if(!freeSlot())h+='<p class="muted" style="margin:8px 0">As 12 vagas e as 5 reservas já foram preenchidas.</p>';
-  else h+=`<p class="muted" style="margin:8px 0">Titulares escolhidos: ${pc}/4${freeSlot()>12?' · entra como reserva (vaga '+freeSlot()+')':''}</p><button class="b p" onclick="enrollTeam()">Inscrever meu time</button>`;
+  else h+=`<p class="muted" style="margin:8px 0">Jogadores no elenco: ${mem.length} · titulares escolhidos: ${pc}/${need}${freeSlot()>12?' · entra como reserva (vaga '+freeSlot()+')':''}</p><button class="b p" onclick="enrollTeam()">Inscrever meu time</button>`;
   return h+'</div>';
 }
 function escolhaView(pen){
@@ -1295,6 +1298,8 @@ function homeLanding(){
     <p class="sp-home-intro">Sua central de x-treinos, equipes, resultados e comunidade.</p>
     <a class="sp-home-cta" href="#camp">ACESSAR CAMP <span>›</span></a>
   </section>
+
+  ${ev&&rs==='open'?`<section class="sp-home-registration"><div class="sp-home-heading"><span>AO VIVO</span><div><h2>INSCRIÇÕES DO X-TREINO</h2><p>As inscrições estão abertas. Garanta a vaga do seu time.</p></div></div>${countdownHtml()}${inscHtml()}</section>`:''}
 
   <section class="sp-home-section">
     <div class="sp-home-heading"><span>01</span><div><h2>COMPETIÇÃO</h2><p>Entre na arena e acompanhe a disputa.</p></div></div>
@@ -1742,13 +1747,14 @@ function adminView(){
   if(at==='maintenance')return user.uid===MASTER_UID?adminBackButton('owner','Voltar à Central OWNER')+ownerMaintenanceView():'<p class="warn">Acesso não autorizado.</p>';
   if(at!=='owner'&&!roleAllows(at)&&at!=='principal'){at='e';}
   if(at==='owner')return adminBackButton()+(user.uid===MASTER_UID?ownerAdminView():'<div class="owner-wrap"><div class="owner-hero"><span class="tag">ACESSO RESTRITO</span><h1 style="margin:10px 0 4px">Central OWNER</h1><p class="muted">Esta área é exclusiva para organizadores principais autorizados.</p></div><section class="owner-card"><h3>Solicitar acesso ao OWNER</h3><p>Se você é organizador e precisa acessar a Central OWNER, envie uma solicitação para análise dos responsáveis.</p><label class="f"><span>Motivo da solicitação</span><textarea id="ownerAccessReason" maxlength="300" placeholder="Explique por que precisa desse acesso"></textarea></label><button class="b p" type="button" disabled title="Requer backend seguro">Solicitar acesso — aguardando backend seguro</button><p class="muted">O envio e a aprovação da solicitação serão ativados junto com o backend seguro.</p></section></div>');
-  const allAdminTabs=[['e','Evento'],['c','🏆 CAMP'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
+  const allAdminTabs=[['e','X-Treinos'],['c','🏆 CAMP'],['t','Times'],['m','Times / Escrever'],['q','Quedas'],['k','Abates'],['s','Sala'],['d','Calls'],['p','Punições'],['g','Regras'],['w','Redes'],['z','Estatísticas'],['h','SPIDER HUB'],['x','Texto']];const adminTabs=allAdminTabs.filter(x=>roleAllows(x[0]));if(isPrincipal())adminTabs.push(['principal','Org. Principal']);if(user.uid===MASTER_UID)adminTabs.push(['owner','👑 OWNER']);
   let h='<div class="owner-hero" style="margin-bottom:12px"><span class="tag">SPIDER XTREINOS</span><h1 style="margin:9px 0 3px">Painel ADM / Organizador</h1><p class="muted" style="margin:0">Gerencie eventos, equipes, resultados e todas as ferramentas da plataforma.</p></div>'+adminNav(adminTabs,at)+(at!=='e'?adminBackButton():'')+(['e','t','m','q','k','s','d','p'].includes(at)?evTabs(true):'');
   if(at==='e'){
     if(ev)h+=`<p><b>${esc(ev.name)}</b><br><span class="muted">${esc(ev.when||'')} · inscrições ${({open:'abertas',wait:'ainda não abriram',closed:'encerradas'})[regState()]}</span></p><div class="row"><button class="b p" onclick="toggle()">${ev.status==='open'?'Encerrar inscrições':'Reabrir inscrições'}</button></div>${ev.status==='open'&&regState()==='closed'?'<p class="muted">Fecharam pelo horário de fechamento. Para reabrir, mude o horário logo abaixo.</p>':''}`;
     if(ev)h+=`<label class="f" style="margin-top:12px"><span>Data e horário deste x-treino</span><input type="datetime-local" value="${esc(ew||toLocalInput())}" oninput="sw(this.value)"></label><button class="b" onclick="saveWhen()">Atualizar horário</button>`;
+    if(ev)h+=`<h2>Requisito para inscrição</h2><p class="muted">Defina quantos jogadores o time precisa ter no elenco e selecionar como titulares para conseguir se inscrever.</p><label class="f"><span>Mínimo de jogadores necessários</span><select id="requiredPlayersSelect"><option value="1" ${requiredPlayers(ev)===1?'selected':''}>1 jogador</option><option value="2" ${requiredPlayers(ev)===2?'selected':''}>2 jogadores</option><option value="3" ${requiredPlayers(ev)===3?'selected':''}>3 jogadores</option><option value="4" ${requiredPlayers(ev)===4?'selected':''}>4 jogadores</option><option value="5" ${requiredPlayers(ev)===5?'selected':''}>5 jogadores</option><option value="6" ${requiredPlayers(ev)===6?'selected':''}>6 jogadores</option></select></label><button class="b" onclick="saveRequiredPlayers()">Salvar requisito</button>`;
     if(ev)h+=`<h2>Inscrições automáticas</h2><p class="muted">Opcional. Deixe em branco para controlar só pelo botão acima. Fora desse intervalo as inscrições ficam fechadas.</p><label class="f"><span>Abrir inscrições em</span><input type="datetime-local" value="${esc(ow===null?toLocalFrom(tsMs(ev.opensAt)):ow)}" oninput="sOpen(this.value)"></label><label class="f"><span>Fechar inscrições em</span><input type="datetime-local" value="${esc(cw===null?toLocalFrom(tsMs(ev.closesAt)):cw)}" oninput="sClose(this.value)"></label><button class="b" onclick="saveReg()">Atualizar horários das inscrições</button>`;
-    h+=`<h2>Novo x-treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
+    h+=`<h2>Novo X-Treino</h2><label class="f"><span>Nome</span><input maxlength="50" value="${esc(nf.n)}" oninput="sn('n',this.value)"></label><label class="f"><span>Data e horário</span><input type="datetime-local" value="${esc(nf.d)}" oninput="sn('d',this.value)"></label><label class="f"><span>Abrir inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.o)}" oninput="sn('o',this.value)"></label><label class="f"><span>Fechar inscrições em (opcional)</span><input type="datetime-local" value="${esc(nf.c)}" oninput="sn('c',this.value)"></label>${noteHtml()}<button class="b" onclick="newEv()">Criar x-treino</button><p class="muted">O novo x-treino passa a ser o que os jogadores veem. Crie só depois que o x-treino anterior terminar.</p>`;
   }else if(at==='h'){h+=hubAdminView()}else if(at==='p'){h+=disciplineAdmin()}else if(at==='g'){h+=regrasAdmin()}else if(at==='w'){h+=redesAdmin()}else if(at==='s'){h+=salaAdmin()}else if(at==='z'){h+=statsAdmin()}else if(at==='d'){h+=sorteioAdmin()}else if(at==='m'){h+=adminTeamsHtml()}else if(!ev)h+='<p class="muted">Crie um x-treino primeiro.</p>';
   else if(at==='t'){
     h+='<p class="muted">Se um time não aparecer, <b>não remova</b> ele da lista: deixe em branco e não lance resultados. Assim as posições dos outros times não mudam.</p>'+noteHtml()+'<h2>Times inscritos</h2>';
@@ -1987,8 +1993,9 @@ Object.assign(window,{
   rmMem(u){if(!confirm('Tirar este jogador do time?'))return;guard(()=>deleteDoc(doc(db,'teams',team.id,'members',u)))},
   delTeam(id){if(!confirm('Remover este time do site?'))return;guard(()=>deleteDoc(doc(db,'teams',id)),'Time removido.')},
   async enrollTeam(){
-    const pl=mem.filter(m=>m.role==='p'),sb=mem.filter(m=>m.role==='s'),id=slug(team.name);
-    if(pl.length!==4){note('Escolha exatamente 4 titulares em Meu time.','warn');return render()}
+    const pl=mem.filter(m=>m.role==='p'),sb=mem.filter(m=>m.role==='s'),id=slug(team.name),need=requiredPlayers(ev);
+    if(mem.length<need){note('Seu elenco tem '+mem.length+' jogador(es), mas este X-Treino exige pelo menos '+need+'.','warn');return render()}
+    if(pl.length<need){note('Escolha pelo menos '+need+' titular(es) em Meu time.','warn');return render()}
     const sus=activeSuspension(id);if(sus){note('Seu time está suspenso até '+new Date(discTime(sus.until)).toLocaleString('pt-BR')+'. Motivo: '+(sus.reason||'—'),'warn');return render()}
     if(regState()!=='open'){note(regMsg(),'warn');return render()}
     {const dk=dayKey(evDate(ev));
@@ -2003,7 +2010,7 @@ Object.assign(window,{
       try{
         const b=writeBatch(db);
         b.set(doc(db,'events',ev.id,'teams',id),{name:team.name,uid:user.uid,slot:free,createdAt:serverTimestamp()});
-        b.set(doc(db,'events',ev.id,'contacts',id),{captain:me.nick,captainUid:user.uid,p1:pl[0].nick,p2:pl[1].nick,p3:pl[2].nick,p4:pl[3].nick,s1:(sb[0]||{}).nick||'',s2:(sb[1]||{}).nick||'',u:[pl[0].uid,pl[1].uid,pl[2].uid,pl[3].uid,(sb[0]||{}).uid||'',(sb[1]||{}).uid||''],createdAt:serverTimestamp()});
+        b.set(doc(db,'events',ev.id,'contacts',id),{captain:me.nick,captainUid:user.uid,p1:(pl[0]||{}).nick||'',p2:(pl[1]||{}).nick||'',p3:(pl[2]||{}).nick||'',p4:(pl[3]||{}).nick||'',s1:(sb[0]||{}).nick||'',s2:(sb[1]||{}).nick||'',u:[...pl.map(x=>x.uid),...sb.map(x=>x.uid)],createdAt:serverTimestamp()});
         b.set(doc(db,'events',ev.id,'slots',String(free)),{team:id,createdAt:serverTimestamp()});
         await b.commit();ok=true;break;
       }catch(e){tried.add(free);await new Promise(r=>setTimeout(r,500));await refreshSlots();free=freeSlot(tried)}
@@ -2016,7 +2023,9 @@ Object.assign(window,{
     const id=slug(t.name||'')||t.id,existing=teams.find(x=>x.id===id),sus=activeSuspension(id);
     if(sus){note(t.name+' está suspenso até '+new Date(discTime(sus.until)).toLocaleString('pt-BR')+'. Remova a suspensão para inscrever.','warn');return render()}
     const players=(t.members||[]).filter(m=>m.uid&&m.nick).map(m=>({uid:m.uid,nick:String(m.nick).trim(),ffId:String(m.ffId||''),role:m.role||''}));
-    if(!players.length){note('Este time ainda não tem jogadores cadastrados.','warn');return render()}
+    const need=requiredPlayers(ev);
+    if(players.length<need){note('Este time tem '+players.length+' jogador(es), mas o X-Treino exige pelo menos '+need+'.','warn');return render()}
+    if(players.filter(m=>m.role==='p').length<need){note('Este time precisa ter pelo menos '+need+' titular(es) selecionados antes de ser escrito.','warn');return render()}
     let slot=existing?existing.slot:0;
     if(!slot){
       const used=new Set([...teams.map(x=>x.slot),...slotUsed]);
@@ -2047,6 +2056,11 @@ Object.assign(window,{
     const v=ew||toLocalInput(),d=new Date(v);
     if(!v||isNaN(d)){note('Escolha a data e a hora.','warn');return render()}
     guard(()=>updateDoc(doc(db,'events',ev.id),{startAt:Timestamp.fromDate(d),when:fmtWhen(d)}),'Horário atualizado.');
+  },
+  saveRequiredPlayers(){
+    const n=parseInt(document.getElementById('requiredPlayersSelect')?.value||'4',10);
+    if(!Number.isInteger(n)||n<1||n>6){note('Escolha um mínimo entre 1 e 6 jogadores.','warn');return render()}
+    guard(()=>updateDoc(doc(db,'events',ev.id),{requiredPlayers:n}),'Mínimo de jogadores atualizado.');
   },
   saveReg(){
     const vo=ow===null?toLocalFrom(tsMs(ev.opensAt)):ow,vc=cw===null?toLocalFrom(tsMs(ev.closesAt)):cw;
@@ -2108,7 +2122,7 @@ Object.assign(window,{
     if((od&&isNaN(od))||(cd&&isNaN(cd))){note('Data ou hora das inscrições inválida.','warn');return render()}
     if(od&&cd&&cd<=od){note('O horário de fechar precisa ser depois do de abrir.','warn');return render()}
     if(cd&&cd.getTime()<=Date.now()){note('O horário de fechar já passou.','warn');return render()}
-    guard(async()=>{const nr=await addDoc(collection(db,'events'),{name:nf.n.trim(),when:fmtWhen(d),startAt:Timestamp.fromDate(d),status:'open',pts:[12,9,8,7,6,5,4,3,2,1,0,0],rounds:[],...(od?{opensAt:Timestamp.fromDate(od)}:{}),...(cd?{closesAt:Timestamp.fromDate(cd)}:{}),createdAt:serverTimestamp()});nf={n:'',d:'',o:'',c:''};selId=nr.id;cur=0;at='t'});
+    guard(async()=>{const nr=await addDoc(collection(db,'events'),{name:nf.n.trim(),when:fmtWhen(d),startAt:Timestamp.fromDate(d),status:'open',requiredPlayers:4,pts:[12,9,8,7,6,5,4,3,2,1,0,0],rounds:[],...(od?{opensAt:Timestamp.fromDate(od)}:{}),...(cd?{closesAt:Timestamp.fromDate(cd)}:{}),createdAt:serverTimestamp()});nf={n:'',d:'',o:'',c:''};selId=nr.id;cur=0;at='t'});
   },
   rm(id){
     const t=teams.find(x=>x.id===id);if(!t)return;
